@@ -1,9 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" href="data:,"></head><body>
 <title>Arduino do Zero</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Conceito: apostila de bancada. Fundo frio de papel técnico, código sempre em painel escuro, amarelo-sinal só para o que pede ação (número do projeto, quantidades, dicas). */
 :root{
@@ -173,6 +170,10 @@ footer{padding-block:36px 0;border-top:1px solid var(--line);color:var(--muted);
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 
+<link rel="stylesheet" href="bancada.css">
+<div id="bar"><button data-go="home">▦ Arduino do Zero</button><button data-go="map">Treinar</button><button data-go="book">Consultar apostila</button></div>
+<div id="lab"></div>
+<div id="book" hidden>
 <header class="top"><nav class="nav" id="nav" aria-label="Capítulos"></nav></header>
 
 <main class="wrap">
@@ -180,13 +181,7 @@ footer{padding-block:36px 0;border-top:1px solid var(--line);color:var(--muted);
 <div class="hero" id="topo">
   <div class="eyebrow">Kit Iniciante V8 · BlackBoard UNO R3</div>
   <h1>Arduino do Zero</h1>
-  <svg class="trace" viewBox="0 0 520 60" role="img" aria-label="Um fio ligando um resistor a um LED aceso">
-    <path d="M4 30 H120 l10 -20 l16 40 l16 -40 l16 40 l16 -40 l10 20 H330" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="372" cy="30" r="30" style="fill:var(--accent)" opacity=".28"/>
-    <circle cx="372" cy="30" r="17" style="fill:var(--accent)"/>
-    <path d="M330 30 H355 M389 30 H516" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round"/>
-  </svg>
-  <p class="lead">Um guia ilustrado para montar os 8 projetos do seu kit sem saber nada de eletrônica ou programação. Cada código vem em pedacinhos, com a tradução ao lado.</p>
+  <p>Montagem física · Desconecte o USB antes de mudar as ligações.</p>
   <div class="idx" id="idx"></div>
 </div>
 
@@ -1008,9 +1003,10 @@ P.forEach(function(p,idx){
   html+='<h3>Como funciona</h3><p>'+p.ideia+'</p>';
   html+='<h3>Peças</h3><ul class="pecas">'+p.pecas.map(function(x){return '<li><span class="q">'+x[0]+'</span><span>'+x[1]+'</span></li>'}).join('')+'</ul>';
   if(p.avisoExtra) html+=p.avisoExtra;
-  html+='<h3>Monte passo a passo</h3>'+steps(p.id,p.passos);
+  html+='<div class="assembly"><div>';
   if(p.bb) html+='<h3>Veja na protoboard</h3><figure><div class="fig">'+bb(p.bb)+'</div><div class="legend">'+LEG+'</div><figcaption>'+p.bbCap+'</figcaption></figure>';
   html+='<h3>'+(p.bb?'Esquema simplificado: quem liga em quem':'Esquema de ligação')+'</h3><figure><div class="fig">'+wiring(p.fio)+'</div><div class="legend"><span><i style="background:var(--w-5v)"></i>vermelho: 5V</span><span><i style="background:var(--w-gnd)"></i>escuro: GND</span><span><i style="background:var(--w1)"></i>outras cores: sinais</span></div><figcaption>É o mesmo circuito do desenho da protoboard, só que em forma de diagrama. As caixas à direita são as peças e as bolinhas são os terminais. Cada linha mostra de qual pino da placa sai o fio. Quando há um resistor no caminho, o valor aparece sobre a linha.</figcaption></figure>';
+  html+='</div><div><h3>Monte passo a passo</h3>'+steps(p.id,p.passos)+'</div></div>';
   if(p.extra) html+=p.extra();
   html+='<h3>Código, pedacinho por pedacinho</h3>'+chunks(p.blocos)+fullCode(p.blocos)+fnCards(p);
   if(p.calibra) html+=p.calibra;
@@ -1026,7 +1022,7 @@ var f2=document.getElementById('fio2'); if(f2) f2.innerHTML=wiring(P[5].fio2);
 document.querySelectorAll('[data-fig]').forEach(function(el){var f=FIGS[el.dataset.fig];if(f) el.innerHTML=f()});
 
 /* ---------- capa e navegação ---------- */
-var idx='',nav='<a href="#kit">Kit</a><a href="#conceitos">Ideias</a><a href="#instalar">Instalar</a><a href="#comandos">Comandos</a><a href="#funcoes">Dicionário</a>';
+var idx='',nav='<button data-go="map">Treinar</button><a href="#kit">Kit</a><a href="#conceitos">Ideias</a><a href="#instalar">Instalar</a><a href="#comandos">Comandos</a><a href="#funcoes">Dicionário</a>';
 P.forEach(function(p,i){
   idx+='<a href="#'+p.id+'"><span class="n">'+(i+1)+'</span><span class="t">'+p.nome+'</span><span class="d">'+'●'.repeat(p.nivel)+'○'.repeat(3-p.nivel)+' · '+p.tempo+'</span></a>';
   nav+='<a href="#'+p.id+'">'+(i+1)+'. '+p.nome+'</a>';
@@ -1038,8 +1034,7 @@ document.addEventListener('click',function(e){
   var a=e.target.closest('a[href^="#"]'); if(!a) return;
   var t=document.getElementById(a.getAttribute('href').slice(1)); if(!t) return;
   e.preventDefault();
-  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+  t.scrollIntoView({behavior:"instant",block:'start'});
 });
 
 /* ---------- problemas gerais e glossário ---------- */
@@ -1084,4 +1079,5 @@ document.addEventListener('click',function(e){
 });
 </script>
 
+</div><script src="motor.js"></script><script src="bancada.js"></script>
 </body></html>
