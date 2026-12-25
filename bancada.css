@@ -44,3 +44,61 @@ body{background-image:radial-gradient(var(--line) .9px,transparent 1px);backgrou
 #book input,#book summary,#book button{scroll-margin-top:76px}
 #book .assembly>div{min-width:0}
 #nav button{border:0;border-radius:8px;background:var(--accent);color:#102920;font-weight:bold;cursor:pointer;padding:6px 12px}
+
+/* Inside the Board */
+[hidden]{display:none!important}
+#bar,#lab{max-width:1320px}
+#bar button,#lab button,.studyNav button,#book button[data-act^=open],#lab select,#findBook{font:600 15px/1.35 var(--f-body);border-radius:4px;cursor:pointer;padding:11px 14px;max-width:100%}
+#lab select,#findBook,.studyNav button,#book button[data-act^=open]{color:#103b39;background:#fff;border:1px solid #789996}
+#findBook{width:min(100%,650px);cursor:text}
+#lab button{margin-block:3px}
+#bar button:first-child{letter-spacing:-.04em}
+body.power{background:#090d10;color:#f1f3ef;--green:#7cffb2;--line:#2e4245;--surface:#151b20;--ink:#f1f3ef}
+.power #bar{margin-bottom:0}
+.power #bar button:not(:first-child){background:transparent;color:#d9e6e5;border-color:transparent}
+.power #bar button:hover{color:#7cffb2}
+.power #lab .primary,#lab .primary{color:#081b18;background:#7cffb2;border-color:#49b580}
+.power #lab p{color:#c1d0cc;max-width:39ch}
+.power #lab h1{font:900 clamp(45px,7.9vw,110px)/.92 Arial,sans-serif;letter-spacing:-.078em;color:#f1f3ef;animation:engrave 1s ease-out both}
+.power #lab h1 span{color:#7cffb2}
+.power #lab small{font-size:12px;letter-spacing:.16em}
+.power #lab h2{color:#f1f3ef;font-size:clamp(32px,4vw,60px)}
+.introBoard,.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:3vw;align-items:center;margin:32px 0}
+.introBoard,.power .work{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:0;margin:0;min-height:calc(100svh - 80px);border-bottom:1px solid var(--line);padding-left:2vw}
+.introBoard>div,.power .work>div:first-child{padding-block:32px;z-index:1}
+#pcb{width:100%;height:min(73svh,54vw);touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse,#103b3c80,transparent 69%),radial-gradient(#658b8833 1px,transparent 1px) 0 0/24px 24px}
+.work label{display:block;margin:14px 0}
+.work input[type=range]{width:100%;display:block;accent-color:#00979d;min-height:28px}
+#lab .work h2{margin-top:8px}
+.studyNav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px;padding:18px 0;border-top:1px solid var(--line)}
+.studyNav a{padding:8px}
+.instrument{background:#0d1a1c;color:#f1f3ef;padding:clamp(12px,2vw,30px);font:16px/1.6 var(--f-mono);min-width:0}
+.instrument svg,#bands svg{width:100%;display:block}
+.instrument output,.instrument #serialOut,#lab .instrument small{color:#7cffb2}
+#sourceEdit{width:100%;height:24em;font:15px/1.5 var(--f-mono);background:#fff;color:#09302f;padding:12px;border:1px solid #638488;resize:vertical}
+#trace,#serialOut{font:14px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;color:#e2f1f0;max-height:28em;overflow:auto}
+#trace .hot{background:#225445;outline:1px solid #7cffb2}
+#leds{display:flex;flex-wrap:wrap;gap:16px;font-size:13px}
+#leds i{display:block;width:21px;height:21px;border-radius:50%;margin:6px auto;border:1px solid #fff8}
+.quiet #book .top,.quiet #book .cover{display:none}
+body.present,body.present #lab p,body.present .wrap p,body.present .wrap li,body.present pre,body.present #trace,body.present .read{font-size:clamp(19px,2vw,32px)}
+:focus-visible{outline:3px solid #00818c;outline-offset:3px}
+.power :focus-visible,.instrument :focus-visible{outline-color:#ffce67}
+.flow{stroke-dasharray:7 5;animation:current 1s linear infinite}
+@keyframes current{to{stroke-dashoffset:-12}}
+@keyframes engrave{from{clip-path:inset(0 95% 0 0);letter-spacing:-.04em}to{clip-path:inset(0 -8% 0 -3%)}}
+@media(max-width:799px){
+ .introBoard,.work,.power .work{grid-template-columns:100%;padding:0;min-height:auto}
+ .introBoard>div{padding:24px 0 0}
+ #pcb{height:min(80vw,55svh)}
+ .power #lab h1{font-size:clamp(43px,16vw,102px)}
+ #bar button,#lab button{padding:10px 8px;font-size:14px}
+ #bar{gap:3px}
+ #bar button:first-child{width:100%;text-align:left}
+ #lab h1{overflow-wrap:anywhere}
+ #lab .work{gap:16px}
+ #lab .instrument{font-size:14px}
+ .power .work{display:flex;flex-direction:column-reverse}
+ #dock{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
