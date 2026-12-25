@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" href="data:,"></head><body>
-<title>Arduino do Zero</title>
+<title>Arduino do Zero — Inside the Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Conceito: apostila de bancada. Fundo frio de papel técnico, código sempre em painel escuro, amarelo-sinal só para o que pede ação (número do projeto, quantidades, dicas). */
@@ -172,7 +172,7 @@ footer{padding-block:36px 0;border-top:1px solid var(--line);color:var(--muted);
 
 <link rel="stylesheet" href="bancada.css">
 <div id="bar"><button data-go="home">▦ Arduino do Zero</button><button data-go="map">Treinar</button><button data-go="book">Consultar apostila</button></div>
-<div id="lab"></div>
+<div id="lab" role="main"></div>
 <div id="book" hidden>
 <header class="top"><nav class="nav" id="nav" aria-label="Capítulos"></nav></header>
 
@@ -728,25 +728,25 @@ P.push({id:'re',nome:'Sensor de Ré',tag:'Distância e alerta',nivel:3,tempo:'40
 P.push({id:'garra',nome:'Garra Robótica',tag:'Joystick e servo',nivel:3,tempo:'50 min',
  resumo:'Mova o joystick e a garra abre e fecha. Primeiro projeto com um motor de verdade.',
  aprende:['controlar um servo motor','ler o joystick','usar uma biblioteca'],
- pecas:[['1','Garra Ant com micro servo'],['1','módulo joystick'],['3','jumpers macho-macho'],['4','jumpers macho-fêmea']],
+ pecas:[['1','Garra Ant com micro servo'],['1','Fonte externa regulada de 5 V compatível com o servo e dimensionada para a corrente de bloqueio'],['1','Jumper para o GND comum'],['1','módulo joystick'],['3','jumpers macho-macho'],['4','jumpers macho-fêmea']],
  ideia:'Um servo é um motor que gira até o ângulo que você pedir, de 0 a 180 graus. O joystick é, por dentro, dois potenciômetros: o do eixo X mede o quanto você empurra para os lados. O programa traduz a posição do joystick no ângulo do servo.',
  passos:[
   'Monte a <b>Garra Ant</b> e fixe o servo nela, seguindo o manual de montagem da Robocore. <b>Não prenda</b> o braço de plástico do servo ainda.',
   'Desconecte o USB e faça a <b>preparação padrão</b>.',
-  '<b>Servo:</b> o fio marrom ou preto vai ao GND, o vermelho ao 5V e o laranja ou amarelo ao pino <b>9</b>. Use jumpers macho-macho encaixados no conector.',
+  '<b>Servo:</b> com ambas as fontes desligadas, ligue o negativo da fonte externa ao GND da placa. O fio marrom ou preto vai a esse GND comum, o vermelho somente ao positivo de 5 V da fonte externa e o laranja ou amarelo ao pino <b>9</b>. Use jumpers macho-macho encaixados no conector.',
   '<b>Joystick:</b> com jumpers macho-fêmea, ligue <b>GND</b> ao GND, <b>+5V</b> ao 5V, <b>VRx</b> ao pino <b>A0</b> e <b>SW</b> ao pino <b>2</b>.',
-  'Envie o código abaixo. O servo vai para a posição central. Só então prenda o braço da garra, com a garra aberta.',
+  'Confira a polaridade pelo manual. Energize o conjunto e envie o código. Centralize o joystick e solte o botão. Só então prenda o braço da garra, com a garra aberta.',
   'Teste os dois lados do joystick e ajuste os ângulos no código para que a garra nunca force no fim do curso.'],
- avisoExtra:'<div class="note aviso"><b>Não force o servo</b><p>Se o servo zumbir e a garra não se mexer, é porque está empurrando contra o fim do curso. Desligue o USB e reduza os ângulos no código.</p></div>',
- fio:{blocks:[
+ avisoExtra:'<div class="note aviso"><b>Alimentação da garra</b><p>O desenho reúne placa e fonte. EXT é uma fonte independente. Não conecte o positivo externo ao pino 5V do Uno. Confirme a tensão e a corrente de bloqueio na ficha do servo. Consulte o <a href="https://docs.arduino.cc/learn/electronics/servo-motors/">guia da Arduino</a>.</p><b>Não force o servo</b><p>Se o servo zumbir e a garra não se mexer, é porque está empurrando contra o fim do curso. Desligue a fonte do servo e o USB e reduza os ângulos no código.</p></div>',
+ fio:{left:'Uno +|fonte ext.',blocks:[
   {name:'Módulo joystick',terms:[{label:'GND',from:'GND'},{label:'+5V',from:'5V'},{label:'VRx',from:'A0'},{label:'SW (botão)',from:'D2'}]},
-  {name:'Micro servo',terms:[{label:'fio marrom (GND)',from:'GND'},{label:'fio vermelho (5V)',from:'5V'},{label:'fio laranja (sinal)',from:'D9'}]}]},
+  {name:'Micro servo',terms:[{label:'fio marrom (GND)',from:'GND'},{label:'vermelho (fonte)',from:'5V EXT'},{label:'fio laranja (sinal)',from:'D9'}]}]},
  blocos:[
   {code:'#include <Servo.h>\n\nServo servoGarra;\nconst int joyX = A0;\nconst int joyBotao = 2;\nconst int pinoServo = 9;\nconst int anguloMin = 40;\nconst int anguloMax = 140;',txt:'<p><code>#include</code> traz uma <b>biblioteca</b>: um pacote de código pronto, aqui o que sabe mexer com servos.</p><p><code>servoGarra</code> é o nome do nosso servo. <code>anguloMin</code> e <code>anguloMax</code> são os limites de segurança. Ajuste-os conforme a sua garra.</p>'},
   {code:'void setup() {\n  servoGarra.attach(pinoServo);\n  pinMode(joyBotao, INPUT_PULLUP);\n}',txt:'<p><code>attach</code> avisa que o servo está conectado ao pino 9. O botão do joystick usa o mesmo truque do piano.</p>'},
   {code:'void loop() {\n  int leitura = analogRead(joyX);\n  int angulo = map(leitura, 0, 1023, anguloMin, anguloMax);\n  servoGarra.write(angulo);\n\n  if (digitalRead(joyBotao) == LOW) {\n    servoGarra.write(anguloMin);\n  }\n  delay(15);\n}',txt:'<p>O joystick entrega um número de 0 a 1023. O <code>map</code> converte para um ângulo entre os dois limites, e o <code>write</code> manda o servo ir até lá.</p><p>Apertar o joystick para baixo (<code>SW</code>) abre a garra de uma vez, como atalho. O <code>delay(15)</code> dá tempo ao servo de se mexer.</p>'}],
  teste:'O servo acompanha o joystick, e a garra abre e fecha. Ao apertar o joystick, ela volta à posição aberta.',
- erros:[['O servo treme sem parar','Pode faltar energia. Troque a porta USB ou use um cabo mais curto e firme.'],['O servo vai para o lado errado','Troque <code>anguloMin</code> e <code>anguloMax</code> de lugar no <code>map</code>.'],['Nada se mexe','Confira se o fio laranja está no pino 9 e se o joystick está mesmo no A0, não no A1.']],
+ erros:[['O servo treme sem parar','Desligue o conjunto. Confira o GND comum, o limite mecânico e se a fonte externa suporta a corrente do servo.'],['O servo vai para o lado errado','Troque <code>anguloMin</code> e <code>anguloMax</code> de lugar no <code>map</code>.'],['Nada se mexe','Confira se o fio laranja está no pino 9 e se o joystick está mesmo no A0, não no A1.']],
  desafio:'Em vez de seguir a posição direta, faça a garra fechar aos poucos enquanto o joystick estiver empurrado. Dica: soma 1 ao ângulo a cada volta do loop e limite entre anguloMin e anguloMax.'});
 
 /* ---------- dicionário de comandos ---------- */
@@ -988,10 +988,10 @@ P[6].bb=bbJoin({cols:20,oy:64,alt:'Sensor de Ré montado na protoboard',pins:['5
 P[6].bbCap='O sensor fica fora da protoboard e usa quatro fios macho-fêmea direto nos pinos da placa. Na protoboard ficam os três LEDs (cada um com o seu resistor) e o buzzer. Todas as pernas curtas voltam ao trilho −, que está ligado ao GND.';
 
 /* 7 garra */
-P[7].bb={noboard:true,h:112,alt:'Garra robótica: joystick e servo ligados à placa',pins:['GND','5V','A0','D2','GND*','5V*','D9'],
+P[7].bb={noboard:true,h:112,alt:'Garra robótica com fonte externa para o servo e GND comum',pins:['GND','5V','A0','D2','GND*','EXT','D9'],
   parts:[{t:'mod',name:'Módulo joystick',k:'#2B3340',terms:[{l:'GND',to:'GND'},{l:'+5V',to:'5V'},{l:'VRx',to:'A0'},{l:'SW',to:'D2'}]},
-    {t:'mod',name:'Micro servo',k:'#2F6FA8',terms:[{l:'marrom',to:'GND*'},{l:'verm.',to:'5V*'},{l:'laranja',to:'D9'}]}],wires:[]};
-P[7].bbCap='Aqui não precisa de protoboard: cada módulo liga direto nos pinos da placa com os jumpers. O joystick usa quatro fios e o servo três. A cor do fio do servo (marrom, vermelho e laranja) é a mesma que está no conector dele.';
+    {t:'mod',name:'Micro servo',k:'#2F6FA8',terms:[{l:'marrom',to:'GND*'},{l:'verm.',to:'EXT'},{l:'laranja',to:'D9'}]}],wires:[]};
+P[7].bbCap='EXT indica o positivo de 5 V da fonte externa do servo. GND é comum à placa, ao joystick e à fonte. D9 fornece somente o sinal. Confira as cores no manual do seu servo.';
 
 var html='';
 P.forEach(function(p,idx){

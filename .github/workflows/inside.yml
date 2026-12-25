@@ -1,0 +1,26 @@
+name: Verificar apostila
+on:
+  push:
+    branches: [inside-the-board]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          node --test motor.test.js
+          npm install --no-save playwright@1.56.1
+          npx playwright install chromium
+          git archive d473471 | tar -xC "$(mkdir -p anterior && echo anterior)"
+          python3 -m http.server 8080 &
+          sleep 1
+          if test -f validar.cjs; then node validar.cjs; else npx playwright screenshot --browser chromium 'http://localhost:8080/Arduino%20do%20Zero.html' anterior.png; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: "*.png"
