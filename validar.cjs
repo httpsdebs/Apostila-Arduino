@@ -23,8 +23,8 @@ async function main(){
     await p.waitForTimeout(prefix?100:2100)
     await shot(prefix?'anterior':'abertura')
    }
-   await p.evaluate(()=>scrollTo(0,innerHeight*.5));await p.waitForTimeout(160);await shot('meio')
-   await p.evaluate(()=>scrollTo(0,innerHeight));await p.waitForTimeout(160);await shot('placa')
+   await click('#explorer summary');await p.waitForTimeout(200)
+   await p.locator('#explorer').scrollIntoViewIfNeeded();await shot('placa')
    await click('#leftB');await click('#assemble')
    await p.evaluate(()=>scrollTo(0,0))
    await click('[data-inside="index"]')

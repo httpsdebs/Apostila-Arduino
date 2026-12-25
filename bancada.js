@@ -43,7 +43,8 @@ function roadmap(){
 function render(where){
  cleanup()
  cleanup=()=>{}
- document.body.classList.toggle('power',where==='home')
+ document.body.dataset.view=where
+ document.body.dataset.p=where==='lesson'?P[data.current].id:''
  document.body.classList.remove('quiet')
  clearTimeout(timer)
  timer=null; observer.disconnect()
@@ -425,15 +426,21 @@ const nodes=[
 ]
 let cleanup=()=>{}, read=new Set()
 try{read=new Set(JSON.parse(storage.getItem('inside-read')||'[]'))}catch{}
+const art={semaforo:'led_g',piano:'button',missao:'ldr',dimmer:'pot',pixel:'rgb',dado:'display',re:'ultrasonic',garra:'servo'}
 const chapters=[...book.querySelectorAll('section[id]')].filter(s=>s.querySelector('h2'))
 const action=(key,label)=>`<button data-inside="${key}">${label}</button>`
 const bar=$('bar')
 bar.firstElementChild.textContent='∞   Arduino do Zero'
-bar.insertAdjacentHTML('beforeend',action('index','Índice')+action('code','Simular')+action('finish','Progresso')+action('mode','Apresentar'))
+bar.insertAdjacentHTML('beforeend','<a href="index.html">Início</a>'+action('index','Índice')+action('code','Simular')+action('finish','Progresso')+action('mode','Apresentar'))
 chapters.forEach((s,k)=>{
  s.insertAdjacentHTML('beforeend',`<div class="studyNav">${k?'<a href="#'+chapters[k-1].id+'">← Anterior</a>':''}${action('read'+k,read.has(s.id)?'Concluído ✓':'Concluir capítulo')}${chapters[k+1]?'<a href="#'+chapters[k+1].id+'">Próximo →</a>':action('finish','Resumo')}${action('quiet','Alternar leitura')}</div>`)
  const j=P.findIndex(p=>p.id===s.id)
- if(j>=0)s.querySelector('.lead').insertAdjacentHTML('afterend',btn('open'+j,'Simular '+P[j].nome,true))
+ if(j>=0){
+  s.querySelector('.lead').insertAdjacentHTML('afterend',btn('open'+j,'Simular '+P[j].nome,true))
+  s.setAttribute('data-p',P[j].id)
+  const head=s.querySelector('.ph')
+  head?.insertAdjacentHTML?.('beforeend',`<img src="img/${art[P[j].id]}.webp" alt="" width="640" height="640" loading="lazy">`)
+ }
 })
 const jump=(id,label)=>`<button data-section="${id}">${label}</button>`
 function indexList(q=''){
@@ -470,23 +477,26 @@ function rangeControl(id,label,min,max,value,step=1){
  return `<label>${label}<input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`
 }
 function studio(where){
- const title=(num,t)=>`<small>INSIDE THE BOARD &nbsp; / &nbsp; 0${num}</small><h1 tabindex="-1">${t}</h1>`
- const nav=`<div class="studyNav">${action('home','01 / Placa')}${action('ohm','03 / Eletricidade')}${action('kitView','04 / Peças')}${action('code','05 / Código')}${btn('map','06 / Projetos')}${action('finish','07 / Conclusão')}</div>`
+ const title=(num,t)=>`<header class="band" data-n="${num}"><h1 tabindex="-1">${t}</h1></header>`
+ const nav=`<div class="studyNav">${action('home','Projetos')}${action('ohm','Eletricidade')}${action('kitView','Peças')}${action('code','Código')}${btn('map','Trilha')}${action('finish','Progresso')}</div>`
  if(where==='home'){
-  lab.innerHTML=`<div class="introBoard"><div><small>01 &nbsp; / &nbsp; INSIDE THE BOARD</small><h1>ARDUINO<br><span>DO ZERO</span></h1><p>Do primeiro pulso no pino 13 ao movimento de uma garra robótica.</p>${jump('como-usar','Iniciar estudos →').replace('<button','<button class="primary"')} ${action('index','Pular abertura')}<p><small>↓ &nbsp; ROLE PARA DESMONTAR</small></p></div>
-  <canvas id="pcb" aria-label="Modelo do Uno R3. Explore pelas opções abaixo.">Arduino Uno R3</canvas></div>
-  <div class="work"><div><small>02 / HARDWARE</small><h2>Por dentro do Uno</h2><p>Selecione uma peça ou arraste a placa. Modelo didático com trilhas ilustrativas, sem escala de montagem.</p>
+  const cards=P.map((p,k)=>`<button class="pcard" data-act="open${k}" data-p="${p.id}"><small>0${k+1} · ${p.tag}</small><b>${p.nome}</b><img src="img/${art[p.id]}.webp" alt="" width="640" height="640" loading="lazy"><span>${data.lessons[k].stage===3?'✓ Concluído':p.tempo}</span></button>`).join('')
+  const tool=(key,label,img)=>`<button class="tool" data-inside="${key}"><img src="img/${img}.webp" alt="" width="640" height="640" loading="lazy">${label}</button>`
+  lab.innerHTML=`<header class="band"><h1 tabindex="-1">Escolha seu projeto</h1><p>Comece pelo Semáforo ou continue de onde parou.</p>${btn('open0','Começar pelo Semáforo',true)} ${jump('como-usar','Ler desde o início')}</header>
+  <div class="pgrid">${cards}</div>
+  <h2>Ferramentas</h2><div class="tools">${tool('ohm','Lei de Ohm','resistor')}${tool('kitView','Peças do kit','breadboard')}${tool('code','Código ao vivo','board')}${tool('finish','Meu progresso','led_y')}</div>
+  <details class="explorer" id="explorer"><summary>Explorar a placa peça por peça</summary><div class="work"><div>
+  <p>Selecione uma peça ou arraste a placa. Modelo didático, sem escala de montagem.</p>
   <select id="node" aria-label="Componente">${nodes.map(([n])=>'<option>'+n+'</option>').join('')}</select>
   <p id="explain" aria-live="polite"></p>
   ${rangeControl('lift','Separação',0,100,0)}${rangeControl('scale','Ampliação',70,170,100)}
-  <button id="leftB">Girar −</button> <button id="rightB">Girar +</button> <button id="assemble">Remontar</button>
-  <p>${action('ohm','Seguir o sinal →')}</p></div><div id="dock"></div></div>`+nav
-  const c=$('pcb'), dock=$('dock')
-  const compact=matchMedia('(max-width:799px), (prefers-reduced-motion:reduce)')
-  let secondary=null, stopSecond=()=>{}
-  function adjust(...args){c.adjust?.(...args);secondary?.adjust?.(...args)}
+  <button id="leftB">Girar −</button> <button id="rightB">Girar +</button> <button id="assemble">Remontar</button></div>
+  <div class="boardbox"><canvas id="pcb" aria-label="Modelo do Uno R3. Explore pelas opções ao lado.">Arduino Uno R3</canvas></div></div></details>`
+  const c=$('pcb')
+  let stop=null
+  const adjust=(...args)=>c.adjust?.(...args)
   function select(k){$('node').selectedIndex=k;$('explain').textContent=nodes[k][1];adjust('select',k)}
-  const stop=inspectBoard(c,select)
+  $('explorer').ontoggle=()=>{if($('explorer').open&&!stop)stop=inspectBoard(c,select)}
   $('explain').textContent=nodes[0][1]
   $('node').onchange=e=>select(e.target.selectedIndex)
   $('lift').oninput=e=>adjust('spread',e.target.value/100)
@@ -494,25 +504,7 @@ function studio(where){
   $('leftB').onclick=()=>adjust('turn',-.35)
   $('rightB').onclick=()=>adjust('turn',.35)
   $('assemble').onclick=()=>{adjust('reset');$('lift').value=0;$('scale').value=100}
-  function follow(){
-   if(compact.matches){
-    c.style.transform='';c.dataset.shift='0'
-    if(!secondary){
-     dock.innerHTML='<canvas aria-label="Detalhe da placa" style="width:100%;height:min(76vw,48svh);touch-action:pan-y"></canvas>'
-     secondary=dock.firstElementChild
-     stopSecond=inspectBoard(secondary,select)
-    }
-    return
-   }
-   if(secondary){stopSecond();secondary=null;dock.innerHTML=''}
-   const top=c.getBoundingClientRect().top-(Number(c.dataset.shift)||0)
-   const limit=dock.getBoundingClientRect().top-top-c.offsetHeight/2
-   const dy=Math.max(0,Math.min(limit,innerHeight*.5-c.offsetHeight/2-top))
-   c.dataset.shift=dy;c.style.transform='translateY('+dy+'px)'
-  }
-  window.addEventListener('scroll',follow);window.addEventListener('resize',follow)
-  follow()
-  cleanup=()=>{stop();stopSecond();window.removeEventListener('scroll',follow);window.removeEventListener('resize',follow)}
+  cleanup=()=>stop?.()
   return
  }
  if(where==='index'){
