@@ -37,3 +37,7 @@ Fontes oficiais consultadas para o [Uno R3](https://docs.arduino.cc/hardware/uno
 - `validar.cjs` depende do Playwright e de um servidor local com a referência original na pasta anterior. O workflow prepara o ambiente, desativa WebGL e prevê capturas em 320 × 640, 390 × 844, 768 × 1024, 1366 × 768, 1440 × 900 e 1920 × 1080.
 
 As verificações em Node passaram. As prévias isoladas da geometria ajudaram a corrigir a ocultação dos soquetes. O navegador local falhou ao inicializar. Capturas de página, revisão por leitor de tela, testes em aparelhos, verificação elétrica integral, métricas de carregamento e revisão humana permanecem pendentes. O avaliador da Cena Web não dispõe de evidências para uma pontuação total. O tamanho bruto dos quatro arquivos em tempo de execução é de aproximadamente 164 KB. Isso não mede LCP, CLS, INP ou fluidez.
+
+## Vitrine e identidade visual
+
+`index.html` é a abertura. A apostila continua em `Arduino do Zero.html` e usa `tema.css`. As imagens em `img/` são renderizações 3D próprias, ilustrativas, e não servem de guia de montagem.
