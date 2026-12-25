@@ -670,7 +670,7 @@ function parseSketch(source){
  return {ops,repeat}
 }
 function editor(head,nav){
- lab.innerHTML=head+`<select id="sampleName" aria-label="Exemplo">${samples.map(([n])=>'<option>'+n+'</option>').join('')}</select><p id="guide"></p>
+ lab.innerHTML=head+`<select id="sampleName" aria-label="Exemplo">${samples.map(([n])=>'<option>'+n+'</option>').join('')}</select><p id="guide"></p><div id="linksLab"></div>
  <div class="work"><div><textarea id="sourceEdit" spellcheck="false" aria-label="Sketch editável" maxlength="5000"></textarea>
  <button class="primary" id="runCode">Executar</button> <button id="pauseCode">Pausar</button> <button id="restart">Reiniciar</button> <button id="copyCode">Copiar</button> <button id="restore">Restaurar</button><p id="errCode" role="status"></p></div>
  <div class="instrument"><div id="leds"></div><button id="button2" aria-pressed="false">D2 · solto</button><pre id="trace"></pre><small>MONITOR SERIAL</small><pre id="serialOut"></pre></div></div>
@@ -716,7 +716,7 @@ function editor(head,nav){
  function pause(){if(task){left=Math.max(0,until-performance.now());clearTimeout(task);task=null;msg.textContent='Pausado'}}
  function restore(){
   const [,guide,source]=samples[$('sampleName').selectedIndex]
-  $('guide').textContent=guide;edit.value=source;reset()
+  $('guide').textContent=guide;edit.value=source;wiringExercise($("sampleName").selectedIndex);reset()
  }
  $('button2').onclick=e=>{pressed=!pressed;e.target.setAttribute('aria-pressed',pressed);e.target.textContent=pressed?'D2 · pressionado':'D2 · solto'}
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(edit.value);msg.textContent='Copiado'}catch{edit.select();msg.textContent='Código selecionado. Use Ctrl+C ou Copiar.'}}
@@ -728,6 +728,26 @@ function editor(head,nav){
  document.addEventListener('visibilitychange',hide)
  cleanup=()=>{clearTimeout(task);document.removeEventListener('visibilitychange',hide)}
  restore()
+}
+
+// Exercício de conexão com circuito fixo e terminais selecionáveis.
+function wiringExercise(k){
+ const sets=[
+  [['LED L integrado','D13']],
+  [['Botão → GND','D2'],['LED L integrado','D13']],
+  [['300 Ω → LED → GND','D9']],
+  [['300 Ω → verde → GND','D10'],['300 Ω → amarelo → GND','D9'],['300 Ω → vermelho → GND','D8']]
+ ]
+ const root=$('linksLab'), rows=sets[k]
+ root.innerHTML=`<details><summary>Montagem virtual · escolha os pinos</summary>
+ <p>Relacione o circuito ao exemplo original. Em cada LED externo, o ânodo recebe o sinal pelo resistor e o cátodo vai ao GND. O botão usa o pull-up interno de D2.</p>
+ ${rows.map(([label],j)=>`<label style="display:block;margin:10px 0"><select aria-label="Pino para ${label}" id="wire${j}"><option value="">Pino</option>${['D2','D8','D9','D10','D13'].map(pin=>'<option>'+pin+'</option>').join('')}</select> ─── ${label}</label>`).join('')}
+ <button id="testWire">Conferir ligações</button><p role="status" id="wireNote"></p>
+ <div class="fig">${k===3?bb(P[0].bb):wiring({blocks:[{name:k===1?'Botão e LED':k?'LED externo':'LED da placa',terms:rows.map(([label,from])=>({label:label.split(' → ')[k===2?1:0],from,...(k===2?{via:'300 Ω'}:{})})).concat(k?[{label:k===1?'Outro contato':'Cátodo',from:'GND'}]:[])}]})}</div></details>`
+ $('testWire').onclick=()=>{
+  const bad=rows.findIndex(([,pin],j)=>$('wire'+j).value!==pin)
+  $('wireNote').textContent=bad<0?'Ligações corretas. Execute o exemplo e compare os níveis.':'Revise '+rows[bad][0]+'. Procure o pino em setup e confira o diagrama.'
+ }
 }
 
 function route(){
