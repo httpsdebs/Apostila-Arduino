@@ -57,6 +57,7 @@ function render(where){
  window.scrollTo(0,0)
  if(!book.hidden)return
  if(where==='practice')return practice()
+ if(where==='lab')return laboratory()
  if(['home','index','ohm','kitView','code','finish'].includes(where))return studio(where)
  i=where==='lesson'?data.current:0
  lesson=where==='lesson'?data.lessons[i]:m.fresh(0)
@@ -440,7 +441,7 @@ const chapters=[...book.querySelectorAll('section[id]')].filter(s=>s.querySelect
 const action=(key,label)=>`<button data-inside="${key}">${label}</button>`
 const bar=$('bar')
 bar.firstElementChild.textContent='∞   Arduino do Zero'
-bar.insertAdjacentHTML('beforeend','<a href="index.html">Início</a>'+action('index','Índice')+action('code','Simular')+action('finish','Progresso')+action('mode','Apresentar')+action('practice','Exercícios')+action('kitView','Componentes')+action('ohm','Laboratório'))
+bar.insertAdjacentHTML('beforeend','<a href="index.html">Início</a>'+action('index','Índice')+action('code','Simular')+action('finish','Progresso')+action('mode','Apresentar')+action('practice','Exercícios')+action('kitView','Componentes')+action('lab','Laboratório'))
 chapters.forEach((s,k)=>{
  s.insertAdjacentHTML('beforeend',`<div class="studyNav">${k?'<a href="#'+chapters[k-1].id+'">← Anterior</a>':''}${action('read'+k,read.has(s.id)?'Concluído ✓':'Concluir capítulo')}${chapters[k+1]?'<a href="#'+chapters[k+1].id+'">Próximo →</a>':action('finish','Resumo')}${action('quiet','Alternar leitura')}</div>`)
  const j=P.findIndex(p=>p.id===s.id)
@@ -500,7 +501,7 @@ function studio(where){
   const tool=(key,label,img)=>`<button class="tool" data-inside="${key}"><img src="img/${img}.webp" alt="" width="640" height="640" loading="lazy">${label}</button>`
   lab.innerHTML=`<header class="band"><h1 tabindex="-1">Escolha seu projeto</h1><p>Comece pelo Semáforo ou continue de onde parou.</p>${btn('open0','Começar pelo Semáforo',true)} ${jump('como-usar','Ler desde o início')}</header>
   <div class="pgrid">${cards}</div>
-  <h2>Ferramentas</h2><div class="tools">${tool('ohm','Lei de Ohm','resistor')}${tool('kitView','Peças do kit','breadboard')}${tool('code','Código ao vivo','board')}${tool('finish','Meu progresso','led_y')}</div>
+  <h2>Ferramentas</h2>${action('lab','Bancada de fios')}<div class="tools">${tool('ohm','Lei de Ohm','resistor')}${tool('kitView','Peças do kit','breadboard')}${tool('code','Código ao vivo','board')}${tool('finish','Meu progresso','led_y')}</div>
   <details class="explorer" id="explorer"><summary>Explorar a placa peça por peça</summary><div class="work"><div>
   <p>Selecione uma peça ou arraste a placa. Modelo didático, sem escala de montagem.</p>
   <select id="node" aria-label="Componente">${nodes.map(([n])=>'<option>'+n+'</option>').join('')}</select>
@@ -532,7 +533,7 @@ function studio(where){
   indexList();$('findBook').oninput=e=>indexList(e.target.value)
  }else if(where==='ohm'){
   lab.innerHTML=title(3,'Por onde passa a corrente?')+`<div class="work"><div>
-  <label><input type="checkbox" id="openCircuit"> Abrir a chave</label>
+  ${action('lab','Montar circuito')} <label><input type="checkbox" id="openCircuit"> Abrir a chave</label>
   <select aria-label="Circuito" id="network"><option>Em série</option><option>Em paralelo</option></select>
   ${rangeControl('volts','Tensão da fonte (V)',-5,5,5,.5)}${rangeControl('ra','R1 (Ω)',100,1000,300,10)}${rangeControl('rb','R2 (Ω)',100,1000,300,10)}
   <p>Em série, a mesma corrente atravessa os dois resistores. Em paralelo, cada ramo recebe a tensão inteira. Inverta a polaridade para ver a corrente convencional mudar de sentido.</p></div>
@@ -797,13 +798,14 @@ function navigate(id){
 }
 function route(){
  const id=location.hash.slice(1)
+ if(id==='placa'){render('home');$('explorer').open=true;$('explorer').scrollIntoView();return}
  const project=P.findIndex(p=>'guia-'+p.id===id)
  if(project>=0){
   data.active=true
   data.current=project
   return render('lesson')
  }
- if(['map','review','home','book','code','kitView','ohm','index','finish','practice'].includes(id))return render(id)
+ if(['map','review','home','book','code','kitView','ohm','index','finish','practice','lab'].includes(id))return render(id)
  const target=$(id)
  if(id&&target&&book.contains(target)){
  render('book')
