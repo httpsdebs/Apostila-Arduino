@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: Semáforo volta ao verde e aceita 2 segundos apenas no amarelo
+ok 1 - Semáforo volta ao verde e aceita 2 segundos apenas no amarelo
+  ---
+  duration_ms: 12.400404
+  type: 'test'
+  ...
+# Subtest: retoma ajuste, revisão e valores sem tocar em chk-
+ok 2 - retoma ajuste, revisão e valores sem tocar em chk-
+  ---
+  duration_ms: 2.716715
+  type: 'test'
+  ...
+# Subtest: Piano e limites do alarme e da ré
+ok 3 - Piano e limites do alarme e da ré
+  ---
+  duration_ms: 0.856518
+  type: 'test'
+  ...
+# Subtest: map inteiro, cátodo comum e botão da garra
+ok 4 - map inteiro, cátodo comum e botão da garra
+  ---
+  duration_ms: 1.076604
+  type: 'test'
+  ...
+# Subtest: dado de 1 a 6 e display
+ok 5 - dado de 1 a 6 e display
+  ---
+  duration_ms: 1.192508
+  type: 'test'
+  ...
+# Subtest: rejeita estados malformados e aceita o dado antes e após lançar
+ok 6 - rejeita estados malformados e aceita o dado antes e após lançar
+  ---
+  duration_ms: 2.671683
+  type: 'test'
+  ...
+# Subtest: 40 questões, 16 diagnósticos e validação dos limites numéricos
+ok 7 - 40 questões, 16 diagnósticos e validação dos limites numéricos
+  ---
+  duration_ms: 8.197291
+  type: 'test'
+  ...
+# Subtest: continuidade, polaridade, curto e corrente em ramo único
+ok 8 - continuidade, polaridade, curto e corrente em ramo único
+  ---
+  duration_ms: 5.434942
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93.007805
