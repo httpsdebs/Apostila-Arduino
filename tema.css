@@ -87,3 +87,22 @@ body[data-view=lesson] #lab .split>div:first-child small{color:#fff!important}
 #stats ol{max-height:20rem;overflow:auto}
 #lab button[aria-pressed=true]{background:var(--signal);color:var(--carbon)}
 @media print{#menu,#bar,button,#stats label,.guide,.studyNav{display:none!important}#stats ol{max-height:none}}
+#prefs,#teacher{max-width:1320px;margin:0 auto 18px}
+#prefs summary,.notes summary{cursor:pointer;padding-block:10px;font-weight:600}
+#prefs label,#teacher label{display:inline-block;padding:10px}
+#teacher :is(button,input,select),#prefs select{font:inherit;padding:8px;max-width:100%}
+#minutes{width:5rem}
+#teacher svg{display:block;width:min(420px,75vw);height:auto}
+#teacher dialog{overflow-wrap:anywhere}
+.notes textarea{display:block;margin:12px 0;width:100%;min-height:8rem;font:inherit}
+.notes label{display:block;padding:6px}
+body.dark #book{--surface:#172c2f;--bg:#10191b;--ink:#f0f5ef;--muted:#c3d6d5;--green:#7af7dc;--inline-bg:#30464a;--tip-bg:#473f23;--green-bg:#13473d;--warn-bg:#51281f;--warn:#ffcdbd;color:var(--ink);background:var(--bg);padding:12px}
+.large #book :is(p,li){font-size:1.25rem}
+.space #book :is(p,li){line-height:2;letter-spacing:.025em}
+.still *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.present .notes,.present #stats{display:none}
+@media print{#prefs,.notes,#teacher{display:none}}
+#experiment label,#reading{display:block;padding:10px 0}
+#bars label{display:inline-block;padding:10px}
+#arm{transform-origin:150px 80px;transition:transform .3s ease-out}
+@media(prefers-reduced-motion:reduce){#arm{transition:none}}

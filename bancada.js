@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id)
 const lab=$('lab'), book=$('book'), m=motor
 let storage
-try {storage=localStorage} catch {}
+try {storage=sessionStore} catch {}
 const data=m.load(storage)
 let page,i,lesson,v,playing,timer,visible,remaining,deadline,audio
 const colors=['verde','amarelo','vermelho']
@@ -326,12 +326,12 @@ function inspectBoard(canvas, pick, finished=false){
   frame=0
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h||canvas.getBoundingClientRect().bottom<0||canvas.getBoundingClientRect().top>innerHeight)return
-  const ratio=Math.min(devicePixelRatio, navigator.hardwareConcurrency<=4?1:1.6)
+  const ratio=Math.min(devicePixelRatio,[navigator.hardwareConcurrency<=4?1:1.6,1,1.5,2][+document.body.dataset.quality||0])
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=w*ratio;canvas.height=h*ratio}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h)
-  const u=reduce.matches?1:Math.max(0,Math.min(1,(t-start)/1900))
+  const u=reduce.matches||document.body.classList.contains('still')?1:Math.max(0,Math.min(1,(t-start)/1900))
   const phase=Math.max(0,Math.min(1,scrollY/innerHeight))
-  const f=finished?1-u:auto&&!reduce.matches?phase*phase*(3-2*phase):spread
+  const f=finished?1-u:auto&&!reduce.matches&&!document.body.classList.contains('still')?phase*phase*(3-2*phase):spread
   if(auto&&!finished&&$('lift'))$('lift').value=Math.round(f*100)
   const a=yaw+offset+.16*f,b=pitch+.14*(1-u)+f*.17
   const s=Math.min(w/98,h/88)*zoom*(.91+.09*u)
@@ -465,7 +465,7 @@ function guide(j){
 const jump=(id,label)=>`<button data-section="${id}">${label}</button>`
 function indexList(q=''){
  const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- $('results').innerHTML=chapters.filter(s=>norm(s.textContent).includes(norm(q))).map(s=>jump(s.id,(read.has(s.id)?'✓ ':'')+s.querySelector('h2').textContent)).join('')||'Nenhum capítulo encontrado.'
+ $('results').innerHTML=chapters.filter(s=>norm(s.textContent).includes(norm(q))).map(s=>jump(s.id,(s.querySelector('.notes input')?.checked?'★ ':'')+(read.has(s.id)?'✓ ':'')+s.querySelector('h2').textContent)).join('')||'Nenhum capítulo encontrado.'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-inside],[data-section]')
@@ -476,8 +476,7 @@ document.addEventListener('click',e=>{
  }
  const a=b.dataset.inside
  if(a==='mode'){
-  const enabled=document.body.classList.toggle('present')
-  b.textContent=enabled?'Sair da apresentação':'Apresentar'
+  location.href=location.pathname+(sessionMode==="aula"?"":"?modo=aula")+(page==="lesson"?location.hash:"#guia-semaforo")
   return
  }
  if(a==='quiet'){document.body.classList.toggle('quiet');return}
@@ -585,6 +584,7 @@ function catalog(head,nav){
   $('partArt').innerHTML=art?art():p.bb?bb(p.bb):wiring(p.fio)
   $('partText').innerHTML=`<h2>${n}</h2><p>${desc}</p><div id="experiment"></div>${btn('open'+j,'Testar · '+p.nome,true)} ${jump(p.id,'Montagem')}`
   const area=$('experiment')
+  if(typeof explorePart==='function')explorePart(k,area)
   if(k===1){
    const colors=['Preto','Marrom','Vermelho','Laranja','Amarelo','Verde','Azul','Violeta','Cinza','Branco']
    const inks=['#161616','#763717','#c92415','#ff8200','#ffd715','#157343','#126ac7','#7d36aa','#888','#fff']

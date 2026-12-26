@@ -13,7 +13,7 @@ function validAttempts(rows){
 }
 let attempts=[]
 try{
- const saved=JSON.parse(localStorage.getItem(historyKey))
+ const saved=JSON.parse(sessionStore.getItem(historyKey))
  if(validAttempts(saved))attempts=saved
 }catch{}
 function practice(){
