@@ -1,0 +1,51 @@
+{
+  "criterios": {
+    "originalidade": {
+      "nota": null,
+      "max": 15,
+      "evidencia": ""
+    },
+    "arte": {
+      "nota": null,
+      "max": 15,
+      "evidencia": ""
+    },
+    "movimento": {
+      "nota": null,
+      "max": 15,
+      "evidencia": ""
+    },
+    "interacao": {
+      "nota": null,
+      "max": 10,
+      "evidencia": ""
+    },
+    "composicao": {
+      "nota": null,
+      "max": 10,
+      "evidencia": ""
+    },
+    "funcionalidade": {
+      "nota": null,
+      "max": 10,
+      "evidencia": ""
+    },
+    "responsividade": {
+      "nota": null,
+      "max": 10,
+      "evidencia": ""
+    },
+    "desempenho": {
+      "nota": null,
+      "max": 10,
+      "evidencia": ""
+    },
+    "acessibilidade": {
+      "nota": null,
+      "max": 5,
+      "evidencia": ""
+    }
+  },
+  "bloqueios": [],
+  "revisaoHumana": false
+}

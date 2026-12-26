@@ -1,0 +1,17 @@
+320 { cls: 0.028771270751953126, lcp: 280 }
+360 { cls: 0, lcp: 192 }
+390 { cls: 0, lcp: 144 }
+430 { cls: 0, lcp: 172 }
+768 { cls: 0, lcp: 312 }
+1024 { cls: 0, lcp: 232 }
+1366 { cls: 0, lcp: 332 }
+1440 { cls: 0, lcp: 192 }
+1920 { cls: 0, lcp: 240 }
+812 { cls: 0, lcp: 292 }
+Capa []
+#lab []
+#guia-dado []
+#practice []
+#ohm []
+#code []
+#finish []
