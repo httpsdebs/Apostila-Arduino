@@ -110,3 +110,6 @@ body[data-view=lesson] .split>div:first-child{container-type:inline-size}
 body[data-view=lesson] #lab .split h1{font-size:clamp(1.6rem,15cqw,5rem);overflow-wrap:anywhere}
 body[data-view=lesson] #lab .split h2{font-size:clamp(1.25rem,9cqw,2.5rem);overflow-wrap:anywhere}
 body[data-view=lesson] .scene pre{overflow-wrap:anywhere}
+#patch svg{display:block;width:100%}
+body[data-view=lab] #lab label{display:block;margin-bottom:12px}
+body[data-view=lab] #lab input[type=number]{font:inherit;max-width:100%;padding:8px}

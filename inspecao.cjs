@@ -19,7 +19,7 @@ const root=process.env.BASE_URL||'http://127.0.0.1:8080/'
   await p.screenshot({path:'inicio'+width+'.png'})
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Capa '+width)
  }
- for(const hash of ['','#guia-dado','#practice','#ohm','#code','#finish']){
+ for(const hash of ['','#lab','#guia-dado','#practice','#ohm','#code','#finish']){
   await p.goto(root+(hash?'Arduino%20do%20Zero.html'+hash:''))
   await p.waitForTimeout(300)
   await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})

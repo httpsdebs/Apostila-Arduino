@@ -54,6 +54,11 @@ async function run(){
    await p.waitForSelector('[data-act=retry'+(j+1)+']')
    console.log(id,'concluído')
   }
+  await visit('lab')
+  await p.click('#example');await p.check('#switch')
+  assert.match(await p.innerText('#diagnosis'),/10\.00 mA/)
+  await p.click('#undo');assert.match(await p.innerText('#diagnosis'),/GND/)
+  await p.click('#redo');await shot('fios')
   await visit('ohm')
   await p.check('#openCircuit')
   assert.match(await p.innerText('#meter'),/I = V \/ R = 0\.00 mA[\s\S]*0\.00 mW/)
