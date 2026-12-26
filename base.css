@@ -1,0 +1,7 @@
+@font-face{font-family:Archivo;src:url(fonts/archivo.ttf) format("truetype");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--carbon:#10191b;--signal:#ffc21e;--paper:#eef0ea;--sea:#006d73;--pitch:8px;--edge:1px solid #86aaa5;--rise:0 12px 30px #00191840;--pulse:900ms cubic-bezier(.22,.65,.3,1);--measure:76rem;--mono:ui-monospace,monospace}
+:focus-visible{outline:3px solid #00797e;outline-offset:4px;box-shadow:0 0 0 4px white}
+.skip{position:fixed;top:-120px;left:10px;background:var(--signal);color:var(--carbon);padding:14px;z-index:50}
+.skip:focus{top:10px}
+#notice{position:fixed;bottom:12px;right:12px;z-index:40;background:var(--carbon);color:white;padding:12px;max-width:90vw}
+#notice button{color:var(--carbon);background:var(--signal);padding:10px}
