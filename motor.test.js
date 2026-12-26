@@ -36,3 +36,30 @@ test('dado de 1 a 6 e display',()=>{
   assert.equal(m.roll(()=>.999),6)
   assert.deepEqual(m.segments.map(s=>s.length),[6,2,5,5,4,5,6])
 })
+test('rejeita estados malformados e aceita o dado antes e após lançar',()=>{
+ const state=m.load(null)
+ assert.ok(m.valid(state))
+ state.lessons[5].values=[6,6]
+ assert.ok(m.valid(state))
+ for(const patch of [{current:8},{errors:[-1]},{lessons:[]},{lessons:[null,...state.lessons.slice(1)]}]){
+  assert.equal(m.valid({...state,...patch}),false)
+ }
+ state.lessons[0].values=[1,0]
+ assert.equal(m.valid(state),false)
+})
+test('40 questões, 16 diagnósticos e validação dos limites numéricos',()=>{
+ const bank=require('node:vm').runInNewContext(require('node:fs').readFileSync('questoes.js','utf8')+';banco')
+ assert.equal(bank.length,8)
+ for(const block of bank){
+  assert.equal(block.length,7)
+  for(const [prompt,options,solution] of block.slice(0,3)){
+   assert.ok(prompt&&options.split('|').length>=2&&solution)
+  }
+  for(const row of block.slice(5))assert.ok(row.length===5&&Number.isFinite(row[2]))
+ }
+ assert.equal(bank[3][3][1],m.pwm(512))
+ assert.equal(bank[1][5][2],m.notes[2])
+ assert.equal(bank[7][3][1],m.angle([512,0]))
+ assert.equal(m.alarm(bank[2][3][1]),true)
+ assert.equal(m.zone(bank[6][3][1]),0)
+})
