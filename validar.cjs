@@ -12,7 +12,7 @@ async function main(){
    p.on('pageerror',e=>errors.push(String(e)))
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-   const click=s=>p.locator(s).first().click()
+   const click=async s=>{const el=p.locator(s).first();if(!await el.isVisible()&&await p.locator("#menu").isVisible())await p.click("#menu");await el.click()}
    const shot=async name=>{
     await p.screenshot({path:name+'-'+width+'.png'})
     if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))errors.push('Largura '+width+' '+name)
