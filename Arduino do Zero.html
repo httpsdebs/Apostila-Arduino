@@ -173,7 +173,8 @@ footer{padding-block:36px 0;border-top:1px solid var(--line);color:var(--muted);
 <link rel="stylesheet" href="bancada.css">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="tema.css">
-<div id="bar"><button data-go="home">▦ Arduino do Zero</button><button data-go="map">Treinar</button><button data-go="book">Consultar apostila</button></div>
+<a class="skip" href="#bar">Pular para navegação</a><button id="menu" aria-controls="bar" aria-expanded="false">Menu de estudos</button>
+<div id="bar" role="navigation" aria-label="Estudos"><button data-go="home">▦ Arduino do Zero</button><button data-go="map">Treinar</button><button data-go="book">Consultar apostila</button></div>
 <div id="lab" role="main"></div>
 <div id="book" hidden>
 <header class="top"><nav class="nav" id="nav" aria-label="Capítulos"></nav></header>
@@ -1081,5 +1082,5 @@ document.addEventListener('click',function(e){
 });
 </script>
 
-</div><script src="motor.js"></script><script src="bancada.js"></script>
+</div><script src="motor.js"></script><script src="questoes.js"></script><script src="estudo.js"></script><script src="bancada.js"></script>
 </body></html>

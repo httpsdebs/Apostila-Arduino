@@ -67,3 +67,23 @@ body[data-view=lesson] .split>div:first-child .feedback{background:#fff;color:va
 body[data-view=lesson] #lab .split>div:first-child small{color:#fff!important}
 #book button[data-act^=open]{background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;font-weight:900}
 #book section[data-p] .ph img{width:min(50%,200px)}
+#menu{display:none}
+#bar{flex-wrap:wrap;overflow:visible}
+.guide{display:flex;flex-wrap:wrap;gap:8px 16px}
+.guide a{color:var(--green);padding:10px 0;font-weight:600;text-underline-offset:4px}
+.checkpoint{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.checkpoint progress{max-width:45%;margin:0}
+@media(max-width:850px){
+ #menu{display:block;font:700 16px Archivo,sans-serif;padding:12px;background:var(--carbon);color:white;border:0;margin:8px 0}
+ #bar:not(.open)>:nth-child(n+4){display:none}
+ #bar.open{display:grid;grid-template-columns:1fr 1fr}
+ #bar.open>*{text-align:center;white-space:normal}
+ .guide{display:grid;grid-template-columns:1fr 1fr;gap:0;font-size:.91rem}
+}
+#problem,#stats{max-width:52rem;margin:24px auto;padding:clamp(14px,4vw,40px);background:var(--surface);border-left:5px solid var(--sea)}
+#problem label,#stats label{display:block;padding:12px 0}
+#problem :is(input:not([type=radio]),textarea),#stats input{padding:12px;width:100%;max-width:100%;font:inherit}
+#problem pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#stats ol{max-height:20rem;overflow:auto}
+#lab button[aria-pressed=true]{background:var(--signal);color:var(--carbon)}
+@media print{#menu,#bar,button,#stats label,.guide,.studyNav{display:none!important}#stats ol{max-height:none}}
