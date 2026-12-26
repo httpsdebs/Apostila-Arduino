@@ -1,5 +1,5 @@
 const prefix='arduino-zero:'+self.registration.scope+':'
-const cacheName=prefix+'4'
+const cacheName=prefix+'5'
 const files=['./','index.html','Arduino%20do%20Zero.html','base.css','capa.css','bancada.css','tema.css','motor.js','bancada.js','questoes.js','estudo.js','aula.js','sessao.js','circuito.js','laboratorio.js','kit.js','pwa.js','fonts/archivo.ttf','vendor/qrcode.js','manifest.webmanifest','icon-192.png','icon-512.png',
 "img/b_chip.webp","img/b_conn.webp","img/b_head.webp","img/b_pcb.webp","img/b_small.webp","img/board.webp","img/breadboard.webp","img/button.webp","img/buzzer.webp","img/display.webp","img/jumpers.webp","img/ldr.webp","img/led_g.webp","img/led_r.webp","img/led_y.webp","img/pot.webp","img/resistor.webp","img/rgb.webp","img/servo.webp","img/ultrasonic.webp"
 ]

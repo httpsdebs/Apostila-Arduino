@@ -507,7 +507,7 @@ function studio(where){
   <select id="node" aria-label="Componente">${nodes.map(([n])=>'<option>'+n+'</option>').join('')}</select>
   <p id="explain" aria-live="polite"></p>
   ${rangeControl('lift','Separação',0,100,0)}${rangeControl('scale','Ampliação',70,170,100)}
-  
+
   ${rangeControl('tilt','Inclinação (centésimos de radiano)',0,125,70)}
   <button id="topB">Vista superior</button> <button id="leftB">Girar −</button> <button id="rightB">Girar +</button> <button id="assemble">Remontar</button></div>
   <div class="boardbox"><canvas id="pcb" aria-label="Modelo do Uno R3. Explore pelas opções ao lado.">Arduino Uno R3</canvas></div></div></details>`
@@ -694,10 +694,10 @@ function editor(head,nav){
  lab.innerHTML=head+`<select id="sampleName" aria-label="Exemplo">${samples.map(([n])=>'<option>'+n+'</option>').join('')}</select><p id="guide"></p><div id="linksLab"></div>
  <div class="work"><div><textarea id="sourceEdit" spellcheck="false" aria-label="Sketch editável" maxlength="5000"></textarea>
  <button class="primary" id="runCode">Executar</button> <button id="pauseCode">Pausar</button> <button id="restart">Reiniciar</button> <button id="stepCode">Um passo</button> <button id="downloadCode">Baixar .ino</button> <button id="copyCode">Copiar</button> <button id="restore">Restaurar</button><p id="errCode" role="status"></p></div>
- <div class="instrument"><div id="leds"></div><button id="button2" aria-pressed="false">D2 · solto</button><pre id="trace"></pre><small>MONITOR SERIAL</small><pre id="serialOut"></pre></div></div>
+ <div class="instrument"><div id="leds"></div><button id="button2" aria-pressed="false">D2 · solto</button><pre id="trace"></pre><small>MONITOR SERIAL · 9600</small><button id="cleanSerial">Limpar</button><pre id="serialOut"></pre></div></div>
  <details><summary>Como funciona o interpretador didático</summary><p>Uma instrução por linha, com ponto e vírgula e comentários //. Use os cabeçalhos e chaves dos exemplos. setup configura uma vez. loop repete com pelo menos um delay de 20 a 10000 ms. O realce mostra a última escrita durante a espera.</p><p>pinMode em setup aceita OUTPUT para 8, 9, 10 e 13 ou INPUT_PULLUP para 2. digitalWrite aceita HIGH, LOW ou digitalRead(2) com ou sem !. analogWrite(9, 0 a 255) representa o brilho médio. Serial.begin(9600) habilita Serial.println com um inteiro de 0 a 32767 ou digitalRead(2). Use números decimais. Sem compilação AVR, variáveis ou outros comandos.</p></details>`+nav
  const edit=$('sourceEdit'),msg=$('errCode')
- let program,pc,task,pressed=false,values,until,left,last
+ let simulated=0,program,pc,task,pressed=false,values,until,left,last
  function lamps(){
   $('leds').innerHTML=[13,10,9,8].map((p,j)=>`<span><i style="background:${['#ffc34a','#7cffb2','#ffd632','#ff6852'][j]};opacity:${.1+.9*(values[p]||0)/255}"></i>D${p} · ${values[p]||0}</span>`).join('')
  }
@@ -705,7 +705,7 @@ function editor(head,nav){
   $('trace').innerHTML=edit.value.split('\n').map((s,j)=>`<span class="${j===last?'hot':''}">${j+1}  ${hl(s)}</span>`).join('\n')
  }
  function reset(){
-  clearTimeout(task);task=program=null;pc=left=0;values={};last=-1
+  clearTimeout(task);task=program=null;pc=left=simulated=0;values={};last=-1
   $('serialOut').textContent=msg.textContent='';lamps();trace()
  }
  function tick(single=false){
@@ -718,8 +718,11 @@ function editor(head,nav){
    }
    if(o.name==='Serial.println'){
     const out=$('serialOut')
-    out.textContent=(out.textContent+' '+(o.x==='digitalRead(2)'?Number(!pressed):o.x)).slice(-72)
+    const line=simulated+" ms · "+(o.x==='digitalRead(2)'?Number(!pressed):o.x)
+    out.textContent=(out.textContent+"\n"+line).split("\n").slice(-50).join("\n")
+    out.scrollTop=out.scrollHeight
    }
+   if(o.name==="delay")simulated+=o.pin
    if(single){
     last=o.line
     lamps();trace()
@@ -741,6 +744,7 @@ function editor(head,nav){
   if(left){until=performance.now()+left;task=setTimeout(tick,left);left=0}else tick()
  }
  function pause(){if(task){left=Math.max(0,until-performance.now());clearTimeout(task);task=null;msg.textContent='Pausado'}}
+ $('cleanSerial').onclick=()=>{$('serialOut').textContent=''}
  const draft=()=>'arduino-sketch-'+$('sampleName').selectedIndex
  function restore(original=false){
   const [,guide,source]=samples[$('sampleName').selectedIndex]

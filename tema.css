@@ -113,3 +113,15 @@ body[data-view=lesson] .scene pre{overflow-wrap:anywhere}
 #patch svg{display:block;width:100%}
 body[data-view=lab] #lab label{display:block;margin-bottom:12px}
 body[data-view=lab] #lab input[type=number]{font:inherit;max-width:100%;padding:8px}
+@media(max-width:850px){
+ #bar:not(.open)>:nth-child(n+2){display:none}
+ #bar:not(.open){margin:0;padding:8px 0}
+ #menu{float:right;border-radius:6px;padding:10px;font-size:14px}
+ #bar.open{clear:both}
+ #bar button:first-child{font-size:clamp(16px,4.3vw,21px)}
+ #prefs{clear:both;margin-bottom:8px}
+ .guide{display:flex;gap:3px 12px}
+ .guide a{padding:7px 0;font-size:14px}
+ #teacher :is(button,select,input){font-size:16px}
+}
+#serialOut{max-height:10rem;overflow:auto;text-align:left}
