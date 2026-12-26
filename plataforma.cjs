@@ -72,6 +72,9 @@ async function run(){
   await p.reload()
   assert.equal(await p.inputValue('#sourceEdit'),draft)
   await p.click('#restore')
+  await p.click('#runCode');await p.click('#pauseCode')
+  assert.match(await p.innerText('#serialOut'),/0 ms · 1/)
+  await p.click('#cleanSerial');assert.equal(await p.innerText('#serialOut'),'')
   assert.notEqual(await p.inputValue('#sourceEdit'),draft)
   await visit('kitView')
   for(const n of [0,2,6,7,11,12,13]){

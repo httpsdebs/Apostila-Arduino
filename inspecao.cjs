@@ -25,7 +25,8 @@ const root=process.env.BASE_URL||'http://127.0.0.1:8080/'
   await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
   const violations=await p.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target]))
   console.log(hash||'Capa',JSON.stringify(violations))
-  if(hash==='#guia-dado')await p.screenshot({path:'previsao-dado.png'})
+  assert.deepEqual(violations,[])
+  if(hash==='#guia-dado'){await p.setViewportSize({width:1366,height:768});await p.screenshot({path:'previsao-dado.png'})}
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

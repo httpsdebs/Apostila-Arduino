@@ -32,3 +32,12 @@
  .stage .d,.stage .c{bottom:0}
  .hero .copy p{order:2;margin:16px 0}.actions{order:3;justify-content:center;gap:6px 20px}
 }
+@media(min-width:761px) and (max-height:550px){
+ .rail{padding:2px 0}
+ .deck{padding:10px 0;grid-template-columns:48% 52%}
+ .hero .copy h1{font-size:17vh;margin:.06em 0}
+ .hero .copy p{margin:10px 0;font-size:1rem}
+ .hero .stage{width:min(100%,96vh);justify-self:center}
+ .actions{gap:0 14px;font-size:.87rem}
+ .actions a.btn{padding:10px 14px}
+}
