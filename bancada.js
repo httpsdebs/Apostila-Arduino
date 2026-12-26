@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id)
 const lab=$('lab'), book=$('book'), m=motor
 let storage
-try {storage=localStorage} catch {}
+try {storage=sessionStore} catch {}
 const data=m.load(storage)
 let page,i,lesson,v,playing,timer,visible,remaining,deadline,audio
 const colors=['verde','amarelo','vermelho']
@@ -56,6 +56,8 @@ function render(where){
  document.querySelectorAll('[data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===where))
  window.scrollTo(0,0)
  if(!book.hidden)return
+ if(where==='practice')return practice()
+ if(where==='lab')return laboratory()
  if(['home','index','ohm','kitView','code','finish'].includes(where))return studio(where)
  i=where==='lesson'?data.current:0
  lesson=where==='lesson'?data.lessons[i]:m.fresh(0)
@@ -72,7 +74,7 @@ function render(where){
  `<h2>${goal}</h2>${btn('check','Conferir ajuste',true)}`,
  `<h2>✓ Ajuste confirmado</h2><p>${why}</p>${row((nextLesson()>=0?btn('open'+nextLesson(),'Seguir · '+P[nextLesson()].nome,true):btn('map','Trilha concluída',true))+btn('retry'+i,'Refazer'))}`][stage]+
  `<p class="feedback" role="status" id="feedback"></p>${row(btn('physical','Montagem física ↗')+btn('map','Mapa'))}`
- content=`<div class="split"><div>${intro}</div>${where==='lesson'&&!stage?`<div class="scene">PISTA / ${P[i].tag}<pre style="white-space:pre-wrap">${esc([P[0].blocos[0].code,'pinMode(botoes[i], INPUT_PULLUP);','if (luz < limite) {','map(leitura, 0, 1023, 0, 255);','// {vermelho, verde, azul}\n{255, 0, 255}', 'mostrarNumero(random(1, 7));','if (cm > 50) ...\nelse if (cm > 20) ...\nelse ...','if (digitalRead(joyBotao) == LOW)\n  servoGarra.write(anguloMin);'][i])}</pre><p>${P[i].aprende.join(' · ')}</p></div>`:scene()}</div>`
+ content=guide(i)+`<div class="split"><div>${intro}</div>${where==='lesson'&&!stage?`<div class="scene">PISTA / ${P[i].tag}<pre style="white-space:pre-wrap">${esc([P[0].blocos[0].code,'pinMode(botoes[i], INPUT_PULLUP);','if (luz < limite) {','map(leitura, 0, 1023, 0, 255);','// {vermelho, verde, azul}\n{255, 0, 255}', 'mostrarNumero(random(1, 7));','if (cm > 50) ...\nelse if (cm > 20) ...\nelse ...','if (digitalRead(joyBotao) == LOW)\n  servoGarra.write(anguloMin);'][i])}</pre><p>${P[i].aprende.join(' · ')}</p></div>`:scene()}</div>`
  }
  lab.innerHTML=content+'<p id="warning" role="status"></p>'
  lab.querySelector('h1').tabIndex=-1
@@ -135,11 +137,15 @@ function paint(){
  }else if(i===3||i===4){
  const rgb=i===4?m.rgb(v):[255,80,55]
  art=`<g transform="scale(2)">${lamp(100,40,'rgb('+rgb.join()+')',i===3?m.pwm(x)/255:1)}</g>`
- msg=i===3?`A0 ${x} → analogWrite(D9, ${m.pwm(x)})`:`PWM RGB (${rgb.join(', ')})`
+ if(i===3){
+  const duty=m.pwm(x)/255
+  art=`<g transform="translate(-80 0)">${art}</g><path fill="none" stroke="#7affe1" stroke-width="3" d="${[0,1,2].map(k=>'M'+(210+58*k)+' 108 '+(duty?'V50h'+58*duty:'')+(duty<1?'V108h'+58*(1-duty):'')).join(' ')}"/>`
+ }
+ msg=i===3?`A0 ${x} → analogWrite(D9, ${m.pwm(x)}) · nível alto em ${(100*m.pwm(x)/255).toFixed(1)}% do ciclo`:`PWM RGB (${rgb.join(', ')})`
  }else if(i===5){
- const lit=m.segments[x]
+ const lit=x?m.segments[x]:''
  art=['M170 12h60','M237 19v54','M237 87v54','M170 148h60','M163 87v54','M163 19v54','M170 80h60'].map((d,j)=>`<path d="${d}" stroke="${lit.includes('abcdefg'[j])?'#ff664f':'#172c28'}" stroke-width="10" stroke-linecap="round"/>`).join('')
- msg=`${x} → DCBA ${x.toString(2).padStart(4,'0')} → ${lit.split('').join(' · ')}`
+ msg=!x?"Pressione D6 para lançar.":`${x} → DCBA ${x.toString(2).padStart(4,'0')} → ${lit.split('').join(' · ')}`
  }else if(i===6){
  const z=m.zone(x)
  art=palette.map((c,j)=>lamp(110+j*90,58,c,+(z===j))).join('')+Array.from({length:[0,4,12][z]},(_,k)=>`<rect x="${60+k*24}" y="115" width="13" height="25" fill="white"/>`).join('')
@@ -195,18 +201,17 @@ document.addEventListener('click',e=>{
  if(!b)return
  const a=b.dataset.act||b.dataset.go
  const j=Number(a.slice(-1))
- if(location.hash)history.replaceState(null,'',location.href.split('#')[0])
- if(['map','review','book','home'].includes(a))return render(a)
+
+ if(['map','review','book','home'].includes(a))return navigate(a)
  if(a==='physical'){
  const target=P[i].id
- render('book')
- location.hash=target
+ navigate(target)
  return
  }
  if(a.startsWith('open')||a.startsWith('retry')){
  data.active=true; data.current=j
  if(a.startsWith('retry'))data.lessons[j]=m.fresh(j)
- return render('lesson')
+ return navigate('guia-'+P[j].id)
  }
  const [,options,correct,why,,test,hint]=tasks[i]
  if(a.startsWith('answer')){
@@ -322,12 +327,12 @@ function inspectBoard(canvas, pick, finished=false){
   frame=0
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h||canvas.getBoundingClientRect().bottom<0||canvas.getBoundingClientRect().top>innerHeight)return
-  const ratio=Math.min(devicePixelRatio, navigator.hardwareConcurrency<=4?1:1.6)
+  const ratio=Math.min(devicePixelRatio,[navigator.hardwareConcurrency<=4?1:1.6,1,1.5,2][+document.body.dataset.quality||0])
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=w*ratio;canvas.height=h*ratio}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h)
-  const u=reduce.matches?1:Math.max(0,Math.min(1,(t-start)/1900))
+  const u=reduce.matches||document.body.classList.contains('still')?1:Math.max(0,Math.min(1,(t-start)/1900))
   const phase=Math.max(0,Math.min(1,scrollY/innerHeight))
-  const f=finished?1-u:auto&&!reduce.matches?phase*phase*(3-2*phase):spread
+  const f=finished?1-u:auto&&!reduce.matches&&!document.body.classList.contains('still')?phase*phase*(3-2*phase):spread
   if(auto&&!finished&&$('lift'))$('lift').value=Math.round(f*100)
   const a=yaw+offset+.16*f,b=pitch+.14*(1-u)+f*.17
   const s=Math.min(w/98,h/88)*zoom*(.91+.09*u)
@@ -385,15 +390,19 @@ function inspectBoard(canvas, pick, finished=false){
  const ro=new ResizeObserver(request);ro.observe(canvas)
  const watcher=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)request()});watcher.observe(canvas)
  window.addEventListener('scroll',request)
- canvas.onpointerdown=e=>{pointer=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointerdown=e=>{pointer=[e.clientX,yaw,e.clientY,pitch];canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
-  if(pointer)yaw=pointer[1]+(e.clientX-pointer[0])*.012
+  if(pointer){
+   yaw=pointer[1]+(e.clientX-pointer[0])*.012
+   pitch=Math.max(0,Math.min(1.25,pointer[3]+(e.clientY-pointer[2])*.009))
+   if($('tilt'))$('tilt').value=Math.round(pitch*100)
+  }
   else if(!reduce.matches)offset=(e.offsetX/canvas.clientWidth-.5)*.09
   request()
  }
  canvas.onpointercancel=()=>pointer=null
  canvas.onpointerup=e=>{
-  if(pointer&&Math.abs(e.clientX-pointer[0])<5){
+  if(pointer&&Math.hypot(e.clientX-pointer[0],e.clientY-pointer[2])<5){
    const d=hits.map(([x,y])=>Math.hypot(x-e.offsetX,y-e.offsetY))
    pick(d.indexOf(Math.min(...d)))
   }
@@ -402,9 +411,10 @@ function inspectBoard(canvas, pick, finished=false){
  canvas.adjust=(key,value)=>{
   if(key==='select')active=value
   if(key==='turn')yaw+=value
+  if(key==='tilt'){auto=false;pitch=value;offset=0}
   if(key==='zoom')zoom=value
   if(key==='spread'){auto=false;spread=value}
-  if(key==='reset'){auto=false;spread=0;zoom=1;yaw=-.41;active=-1}
+  if(key==='reset'){auto=false;spread=0;zoom=1;yaw=-.41;pitch=.7;offset=0;active=-1}
   request()
  }
  request()
@@ -431,35 +441,43 @@ const chapters=[...book.querySelectorAll('section[id]')].filter(s=>s.querySelect
 const action=(key,label)=>`<button data-inside="${key}">${label}</button>`
 const bar=$('bar')
 bar.firstElementChild.textContent='∞   Arduino do Zero'
-bar.insertAdjacentHTML('beforeend','<a href="index.html">Início</a>'+action('index','Índice')+action('code','Simular')+action('finish','Progresso')+action('mode','Apresentar'))
+bar.insertAdjacentHTML('beforeend','<a href="index.html">Início</a>'+action('index','Índice')+action('code','Simular')+action('finish','Progresso')+action('mode','Apresentar')+action('practice','Exercícios')+action('kitView','Componentes')+action('lab','Laboratório'))
 chapters.forEach((s,k)=>{
  s.insertAdjacentHTML('beforeend',`<div class="studyNav">${k?'<a href="#'+chapters[k-1].id+'">← Anterior</a>':''}${action('read'+k,read.has(s.id)?'Concluído ✓':'Concluir capítulo')}${chapters[k+1]?'<a href="#'+chapters[k+1].id+'">Próximo →</a>':action('finish','Resumo')}${action('quiet','Alternar leitura')}</div>`)
  const j=P.findIndex(p=>p.id===s.id)
  if(j>=0){
   s.querySelector('.lead').insertAdjacentHTML('afterend',btn('open'+j,'Simular '+P[j].nome,true))
+  s.querySelector('.pecas').previousElementSibling.id='pecas-'+s.id
+  s.querySelector('.assembly').id='montar-'+s.id
+  ;[...s.querySelectorAll('h3')].find(h=>h.textContent.startsWith('Código')).id='programar-'+s.id
+  s.querySelector('.desafio').id='desafio-'+s.id
+  s.querySelector('.desafio').insertAdjacentHTML('beforeend',btn('open'+j,'Voltar à prática e conferir ajuste'))
   s.setAttribute('data-p',P[j].id)
   const head=s.querySelector('.ph')
   head?.insertAdjacentHTML?.('beforeend',`<img src="img/${art[P[j].id]}.webp" alt="" width="640" height="640" loading="lazy">`)
  }
 })
+function guide(j){
+ const p=P[j],stage=data.lessons[j].stage
+ const targets=[p.id,'pecas-'+p.id,'montar-'+p.id,'programar-'+p.id,'guia-'+p.id,'desafio-'+p.id,'guia-'+p.id]
+ return `<nav class="guide" aria-label="Etapas de ${p.nome}">${['Entender','Materiais','Montar','Programar','Simular','Desafio','Concluir'].map((name,k)=>`<a href="#${targets[k]}">0${k+1} · ${name}</a>`).join('')}</nav>
+ <label class="checkpoint">Prática · ${['Prever','Testar','Ajustar','Concluída'][stage]} <progress value="${stage}" max="3"></progress></label>`
+}
 const jump=(id,label)=>`<button data-section="${id}">${label}</button>`
 function indexList(q=''){
  const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- $('results').innerHTML=chapters.filter(s=>norm(s.textContent).includes(norm(q))).map(s=>jump(s.id,(read.has(s.id)?'✓ ':'')+s.querySelector('h2').textContent)).join('')||'Nenhum capítulo encontrado.'
+ $('results').innerHTML=chapters.filter(s=>norm(s.textContent).includes(norm(q))).map(s=>jump(s.id,(s.querySelector('.notes input')?.checked?'★ ':'')+(read.has(s.id)?'✓ ':'')+s.querySelector('h2').textContent)).join('')||'Nenhum capítulo encontrado.'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-inside],[data-section]')
  if(!b)return
  if(b.dataset.section){
-  render('book')
-  history.replaceState(null,'','#'+b.dataset.section)
-  $(b.dataset.section).scrollIntoView()
+  navigate(b.dataset.section)
   return
  }
  const a=b.dataset.inside
  if(a==='mode'){
-  const enabled=document.body.classList.toggle('present')
-  b.textContent=enabled?'Sair da apresentação':'Apresentar'
+  location.href=location.pathname+(sessionMode==="aula"?"":"?modo=aula")+(page==="lesson"?location.hash:"#guia-semaforo")
   return
  }
  if(a==='quiet'){document.body.classList.toggle('quiet');return}
@@ -470,8 +488,7 @@ document.addEventListener('click',e=>{
   try{storage.setItem('inside-read',JSON.stringify([...read]))}catch{b.textContent+=' · só nesta sessão'}
   return
  }
- history.replaceState(null,'',location.pathname+location.search)
- render(a)
+ navigate(a)
 })
 function rangeControl(id,label,min,max,value,step=1){
  return `<label>${label}<input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`
@@ -484,13 +501,15 @@ function studio(where){
   const tool=(key,label,img)=>`<button class="tool" data-inside="${key}"><img src="img/${img}.webp" alt="" width="640" height="640" loading="lazy">${label}</button>`
   lab.innerHTML=`<header class="band"><h1 tabindex="-1">Escolha seu projeto</h1><p>Comece pelo Semáforo ou continue de onde parou.</p>${btn('open0','Começar pelo Semáforo',true)} ${jump('como-usar','Ler desde o início')}</header>
   <div class="pgrid">${cards}</div>
-  <h2>Ferramentas</h2><div class="tools">${tool('ohm','Lei de Ohm','resistor')}${tool('kitView','Peças do kit','breadboard')}${tool('code','Código ao vivo','board')}${tool('finish','Meu progresso','led_y')}</div>
+  <h2>Ferramentas</h2>${action('lab','Bancada de fios')}<div class="tools">${tool('ohm','Lei de Ohm','resistor')}${tool('kitView','Peças do kit','breadboard')}${tool('code','Código ao vivo','board')}${tool('finish','Meu progresso','led_y')}</div>
   <details class="explorer" id="explorer"><summary>Explorar a placa peça por peça</summary><div class="work"><div>
   <p>Selecione uma peça ou arraste a placa. Modelo didático, sem escala de montagem.</p>
   <select id="node" aria-label="Componente">${nodes.map(([n])=>'<option>'+n+'</option>').join('')}</select>
   <p id="explain" aria-live="polite"></p>
   ${rangeControl('lift','Separação',0,100,0)}${rangeControl('scale','Ampliação',70,170,100)}
-  <button id="leftB">Girar −</button> <button id="rightB">Girar +</button> <button id="assemble">Remontar</button></div>
+
+  ${rangeControl('tilt','Inclinação (centésimos de radiano)',0,125,70)}
+  <button id="topB">Vista superior</button> <button id="leftB">Girar −</button> <button id="rightB">Girar +</button> <button id="assemble">Remontar</button></div>
   <div class="boardbox"><canvas id="pcb" aria-label="Modelo do Uno R3. Explore pelas opções ao lado.">Arduino Uno R3</canvas></div></div></details>`
   const c=$('pcb')
   let stop=null
@@ -501,9 +520,11 @@ function studio(where){
   $('node').onchange=e=>select(e.target.selectedIndex)
   $('lift').oninput=e=>adjust('spread',e.target.value/100)
   $('scale').oninput=e=>adjust('zoom',e.target.value/100)
+  $('tilt').oninput=e=>adjust('tilt',e.target.value/100)
+  $('topB').onclick=()=>{$('assemble').click();adjust('tilt',0);adjust('turn',.41);$('tilt').value=0}
   $('leftB').onclick=()=>adjust('turn',-.35)
   $('rightB').onclick=()=>adjust('turn',.35)
-  $('assemble').onclick=()=>{adjust('reset');$('lift').value=0;$('scale').value=100}
+  $('assemble').onclick=()=>{adjust('reset');$('tilt').value=70;$('lift').value=0;$('scale').value=100}
   cleanup=()=>stop?.()
   return
  }
@@ -512,16 +533,22 @@ function studio(where){
   indexList();$('findBook').oninput=e=>indexList(e.target.value)
  }else if(where==='ohm'){
   lab.innerHTML=title(3,'Por onde passa a corrente?')+`<div class="work"><div>
+  ${action('lab','Montar circuito')} <label><input type="checkbox" id="openCircuit"> Abrir a chave</label>
   <select aria-label="Circuito" id="network"><option>Em série</option><option>Em paralelo</option></select>
   ${rangeControl('volts','Tensão da fonte (V)',-5,5,5,.5)}${rangeControl('ra','R1 (Ω)',100,1000,300,10)}${rangeControl('rb','R2 (Ω)',100,1000,300,10)}
   <p>Em série, a mesma corrente atravessa os dois resistores. Em paralelo, cada ramo recebe a tensão inteira. Inverta a polaridade para ver a corrente convencional mudar de sentido.</p></div>
-  <div class="instrument"><div id="flow"></div><output id="meter"></output></div></div><p>Modelo ideal de uma fonte independente. Os traços representam o sentido da corrente convencional, sem reproduzir a velocidade dos elétrons. Não use a saída do Uno como fonte deste ensaio.</p>`+nav
+  <div class="instrument"><div id="flow"></div><output id="meter"></output></div></div><p>Modelo ideal de uma fonte independente. Os traços representam o sentido da corrente convencional, sem reproduzir a velocidade dos elétrons. Nos fios metálicos, os elétrons se deslocam no sentido oposto. Não use a saída do Uno como fonte deste ensaio.</p>`+nav
   function measure(){
    const u=+$('volts').value,a=+$('ra').value,b=+$('rb').value,par=$('network').selectedIndex
-   const r=par?a*b/(a+b):a+b,I=u/r
+   const open=$('openCircuit').checked,r=par?a*b/(a+b):a+b,I=open?0:u/r
+   if(![u,a,b,r,I].every(Number.isFinite)||a<=0||b<=0){
+    $('flow').textContent=''
+    $('meter').textContent='Use resistências positivas e tensão válida.'
+    return
+   }
    const resistor=(x,y,n)=>`<g transform="translate(${x} ${y})"><path d="M-30 0h6l6 -9 9 18 9 -18 9 18 9 -18 6 9h6" stroke="#ffc789" fill="none"/><text y="-18" fill="white" text-anchor="middle">${n} Ω</text></g>`
-   $('flow').innerHTML=`<svg viewBox="0 0 320 180" role="img" aria-label="Dois resistores ${par?'em paralelo':'em série'}"><path d="M32 85V42H${par?'140M200 42H285V150H32V112 M94 42V99H140M200 99H248V42':'80M140 42H192M252 42H285V150H32V112'}" stroke="#7cffb2" fill="none" stroke-width="3" class="${u?'flow':''}" style="animation-direction:${u<0?'reverse':'normal'};animation-duration:${1/(.4+Math.abs(I)*150)}s"/><path stroke="white" d="M14 85h36 M22 112h20"/><text fill="white" x="48" y="103">${u} V</text>${resistor(par?170:110,42,a)}${resistor(par?170:222,par?99:42,b)}</svg>`
-   $('meter').innerHTML=`R eq = ${r.toFixed(2)} Ω<br>I = V / R = ${(I*1000).toFixed(2)} mA<br>P = V × I = ${(u*I*1000).toFixed(2)} mW<br>${par?'I₁ / I₂ = '+(1000*u/a).toFixed(2)+' / '+(1000*u/b).toFixed(2)+' mA':'V₁ / V₂ = '+(I*a).toFixed(2)+' / '+(I*b).toFixed(2)+' V'}`
+   $('flow').innerHTML=`<svg viewBox="0 0 320 180" role="img" aria-label="Dois resistores ${par?'em paralelo':'em série'}"><path d="M32 85${open?"L19 64M32 56":""}V42H${par?'140M200 42H285V150H32V112 M94 42V99H140M200 99H248V42':'80M140 42H192M252 42H285V150H32V112'}" stroke="#7cffb2" fill="none" stroke-width="3" class="${I?'flow':''}" style="animation-direction:${u<0?'reverse':'normal'};animation-duration:${1/(.4+Math.abs(I)*150)}s"/><path stroke="white" d="M14 85h36 M22 112h20"/><text fill="white" x="48" y="103">${u} V</text>${resistor(par?170:110,42,a)}${resistor(par?170:222,par?99:42,b)}</svg>`
+   $('meter').innerHTML=`${open?"Chave aberta · corrente nula<br>":""}R dos resistores = ${r.toFixed(2)} Ω<br>I = V / R = ${(I*1000).toFixed(2)} mA<br>P = V × I = ${(u*I*1000).toFixed(2)} mW<br>${par?'I₁ / I₂ = '+(1000*I*r/a).toFixed(2)+' / '+(1000*I*r/b).toFixed(2)+' mA':'V₁ / V₂ = '+(I*a).toFixed(2)+' / '+(I*b).toFixed(2)+' V'}`
   }
   lab.querySelector('.work').oninput=measure;measure()
  }else if(where==='kitView')catalog(title(4,'Na bancada'),nav)
@@ -529,6 +556,7 @@ function studio(where){
  else{
   lab.innerHTML=title(7,'Seu percurso')+`<div class="work"><div>${progress()}<p>${read.size} de ${chapters.length} capítulos concluídos</p>${chapters.map(s=>jump(s.id,(read.has(s.id)?'✓ ':'○ ')+s.querySelector('h2').textContent)).join('')}<h2>Projetos</h2>${P.map((p,j)=>btn('open'+j,(data.lessons[j].stage===3?'✓ ':'○ ')+p.nome)).join('')}</div><canvas id="pcb" aria-label="Placa remontada"></canvas></div>
   <h2>Desafio final</h2><p>Transforme o sensor de ré em um indicador de distância com três LEDs. Desenhe uma tabela de distâncias e cores. Como evitar que o sinal oscile perto de um limite? Experimente dois limites diferentes para entrar e sair de uma zona.</p>`+nav
+  if(typeof report==='function')report()
   cleanup=inspectBoard($('pcb'),()=>{},true)
  }
  lab.querySelector('h1').focus({preventScroll:true})
@@ -557,6 +585,7 @@ function catalog(head,nav){
   $('partArt').innerHTML=art?art():p.bb?bb(p.bb):wiring(p.fio)
   $('partText').innerHTML=`<h2>${n}</h2><p>${desc}</p><div id="experiment"></div>${btn('open'+j,'Testar · '+p.nome,true)} ${jump(p.id,'Montagem')}`
   const area=$('experiment')
+  if(typeof explorePart==='function')explorePart(k,area)
   if(k===1){
    const colors=['Preto','Marrom','Vermelho','Laranja','Amarelo','Verde','Azul','Violeta','Cinza','Branco']
    const inks=['#161616','#763717','#c92415','#ff8200','#ffd715','#157343','#126ac7','#7d36aa','#888','#fff']
@@ -664,11 +693,11 @@ function parseSketch(source){
 function editor(head,nav){
  lab.innerHTML=head+`<select id="sampleName" aria-label="Exemplo">${samples.map(([n])=>'<option>'+n+'</option>').join('')}</select><p id="guide"></p><div id="linksLab"></div>
  <div class="work"><div><textarea id="sourceEdit" spellcheck="false" aria-label="Sketch editável" maxlength="5000"></textarea>
- <button class="primary" id="runCode">Executar</button> <button id="pauseCode">Pausar</button> <button id="restart">Reiniciar</button> <button id="copyCode">Copiar</button> <button id="restore">Restaurar</button><p id="errCode" role="status"></p></div>
- <div class="instrument"><div id="leds"></div><button id="button2" aria-pressed="false">D2 · solto</button><pre id="trace"></pre><small>MONITOR SERIAL</small><pre id="serialOut"></pre></div></div>
+ <button class="primary" id="runCode">Executar</button> <button id="pauseCode">Pausar</button> <button id="restart">Reiniciar</button> <button id="stepCode">Um passo</button> <button id="downloadCode">Baixar .ino</button> <button id="copyCode">Copiar</button> <button id="restore">Restaurar</button><p id="errCode" role="status"></p></div>
+ <div class="instrument"><div id="leds"></div><button id="button2" aria-pressed="false">D2 · solto</button><pre id="trace"></pre><small>MONITOR SERIAL · 9600</small><button id="cleanSerial">Limpar</button><pre id="serialOut"></pre></div></div>
  <details><summary>Como funciona o interpretador didático</summary><p>Uma instrução por linha, com ponto e vírgula e comentários //. Use os cabeçalhos e chaves dos exemplos. setup configura uma vez. loop repete com pelo menos um delay de 20 a 10000 ms. O realce mostra a última escrita durante a espera.</p><p>pinMode em setup aceita OUTPUT para 8, 9, 10 e 13 ou INPUT_PULLUP para 2. digitalWrite aceita HIGH, LOW ou digitalRead(2) com ou sem !. analogWrite(9, 0 a 255) representa o brilho médio. Serial.begin(9600) habilita Serial.println com um inteiro de 0 a 32767 ou digitalRead(2). Use números decimais. Sem compilação AVR, variáveis ou outros comandos.</p></details>`+nav
  const edit=$('sourceEdit'),msg=$('errCode')
- let program,pc,task,pressed=false,values,until,left,last
+ let simulated=0,program,pc,task,pressed=false,values,until,left,last
  function lamps(){
   $('leds').innerHTML=[13,10,9,8].map((p,j)=>`<span><i style="background:${['#ffc34a','#7cffb2','#ffd632','#ff6852'][j]};opacity:${.1+.9*(values[p]||0)/255}"></i>D${p} · ${values[p]||0}</span>`).join('')
  }
@@ -676,10 +705,10 @@ function editor(head,nav){
   $('trace').innerHTML=edit.value.split('\n').map((s,j)=>`<span class="${j===last?'hot':''}">${j+1}  ${hl(s)}</span>`).join('\n')
  }
  function reset(){
-  clearTimeout(task);task=program=null;pc=left=0;values={};last=-1
+  clearTimeout(task);task=program=null;pc=left=simulated=0;values={};last=-1
   $('serialOut').textContent=msg.textContent='';lamps();trace()
  }
- function tick(){
+ function tick(single=false){
   for(;;){
    const o=program.ops[pc++]
    if(pc===program.ops.length)pc=program.repeat
@@ -689,7 +718,16 @@ function editor(head,nav){
    }
    if(o.name==='Serial.println'){
     const out=$('serialOut')
-    out.textContent=(out.textContent+' '+(o.x==='digitalRead(2)'?Number(!pressed):o.x)).slice(-72)
+    const line=simulated+" ms · "+(o.x==='digitalRead(2)'?Number(!pressed):o.x)
+    out.textContent=(out.textContent+"\n"+line).split("\n").slice(-50).join("\n")
+    out.scrollTop=out.scrollHeight
+   }
+   if(o.name==="delay")simulated+=o.pin
+   if(single){
+    last=o.line
+    lamps();trace()
+    msg.textContent='Linha '+(last+1)+' · '+o.name+(o.name==='delay'?' ('+o.pin+' ms simulados)':'')
+    return
    }
    if(o.name==='delay'){
     if(last<0)last=o.line
@@ -706,16 +744,32 @@ function editor(head,nav){
   if(left){until=performance.now()+left;task=setTimeout(tick,left);left=0}else tick()
  }
  function pause(){if(task){left=Math.max(0,until-performance.now());clearTimeout(task);task=null;msg.textContent='Pausado'}}
- function restore(){
+ $('cleanSerial').onclick=()=>{$('serialOut').textContent=''}
+ const draft=()=>'arduino-sketch-'+$('sampleName').selectedIndex
+ function restore(original=false){
   const [,guide,source]=samples[$('sampleName').selectedIndex]
-  $('guide').textContent=guide;edit.value=source;wiringExercise($("sampleName").selectedIndex);reset()
+  $('guide').textContent=guide;edit.value=source
+  try{
+   if(original)storage.removeItem(draft())
+   else edit.value=storage.getItem(draft())?.slice(0,5000)??source
+  }catch{}
+  wiringExercise($("sampleName").selectedIndex);reset()
  }
  $('button2').onclick=e=>{pressed=!pressed;e.target.setAttribute('aria-pressed',pressed);e.target.textContent=pressed?'D2 · pressionado':'D2 · solto'}
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(edit.value);msg.textContent='Copiado'}catch{edit.select();msg.textContent='Código selecionado. Use Ctrl+C ou Copiar.'}}
- $('sampleName').onchange=$('restore').onclick=restore
+ $('sampleName').onchange=()=>restore()
+ $('restore').onclick=()=>restore(true)
+ $('stepCode').onclick=()=>{
+  pause();left=0
+  try{program??=parseSketch(edit.value);tick(true)}catch(e){msg.textContent=e.message}
+ }
+ $('downloadCode').onclick=()=>download('arduino_'+$('sampleName').selectedIndex+'.ino',edit.value,'text/plain')
  $('runCode').onclick=run;$('pauseCode').onclick=pause
  $('restart').onclick=()=>{reset();run()}
- edit.oninput=reset
+ edit.oninput=()=>{
+  reset()
+  try{storage.setItem(draft(),edit.value)}catch{msg.textContent='Edição temporária. Baixe o arquivo para guardar.'}
+ }
  const hide=()=>{if(document.hidden)pause()}
  document.addEventListener('visibilitychange',hide)
  cleanup=()=>{clearTimeout(task);document.removeEventListener('visibilitychange',hide)}
@@ -742,9 +796,22 @@ function wiringExercise(k){
  }
 }
 
+function navigate(id){
+ if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
+ route()
+}
 function route(){
- const target=$(location.hash.slice(1))
- if(target&&book.contains(target)){
+ const id=location.hash.slice(1)
+ if(id==='placa'){render('home');$('explorer').open=true;$('explorer').scrollIntoView();return}
+ const project=P.findIndex(p=>'guia-'+p.id===id)
+ if(project>=0){
+  data.active=true
+  data.current=project
+  return render('lesson')
+ }
+ if(['map','review','home','book','code','kitView','ohm','index','finish','practice','lab'].includes(id))return render(id)
+ const target=$(id)
+ if(id&&target&&book.contains(target)){
  render('book')
  target.scrollIntoView()
  }else render(data.active?'lesson':'home')

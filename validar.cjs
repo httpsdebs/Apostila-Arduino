@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const origin=process.env.BASE_URL||'http://localhost:8080/'
-const sizes=[[320,640],[390,844],[768,1024],[1366,768],[1440,900],[1920,1080]]
+const sizes=[[320,640],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]]
 async function main(){
  const browser=await chromium.launch({args:['--disable-webgl']})
  try{
@@ -12,12 +12,13 @@ async function main(){
    p.on('pageerror',e=>errors.push(String(e)))
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-   const click=s=>p.locator(s).first().click()
+   const click=async s=>{const el=p.locator(s).first();if(!await el.isVisible()&&await p.locator("#menu").isVisible())await p.click("#menu");await el.click()}
    const shot=async name=>{
     await p.screenshot({path:name+'-'+width+'.png'})
     if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))errors.push('Largura '+width+' '+name)
    }
    for(const prefix of ['anterior/','']){
+    if(prefix) await p.route("https://fonts.**",r=>r.fulfill({body:"",contentType:"text/css"}))
     await p.goto(origin+prefix+'Arduino%20do%20Zero.html')
     await p.waitForSelector('#lab h1')
     await p.waitForTimeout(prefix?100:2100)

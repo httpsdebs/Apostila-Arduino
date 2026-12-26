@@ -1,5 +1,5 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" href="data:,"></head><body>
-<title>Arduino do Zero — Inside the Board</title>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#006d73"><script defer src="pwa.js"></script><title>Arduino do Zero — Inside the Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Conceito: apostila de bancada. Fundo frio de papel técnico, código sempre em painel escuro, amarelo-sinal só para o que pede ação (número do projeto, quantidades, dicas). */
@@ -171,9 +171,10 @@ footer{padding-block:36px 0;border-top:1px solid var(--line);color:var(--muted);
 </style>
 
 <link rel="stylesheet" href="bancada.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,900&display=swap">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="tema.css">
-<div id="bar"><button data-go="home">▦ Arduino do Zero</button><button data-go="map">Treinar</button><button data-go="book">Consultar apostila</button></div>
+</head><body><script src="sessao.js"></script><a class="skip" href="#bar">Pular para navegação</a><button id="menu" aria-controls="bar" aria-expanded="false">Menu de estudos</button>
+<div id="bar" role="navigation" aria-label="Estudos"><button data-go="home">▦ Arduino do Zero</button><button data-go="map">Treinar</button><button data-go="book">Consultar apostila</button></div>
 <div id="lab" role="main"></div>
 <div id="book" hidden>
 <header class="top"><nav class="nav" id="nav" aria-label="Capítulos"></nav></header>
@@ -316,8 +317,8 @@ function hl(code){
     return '<i class="fn">'+m+'</i>';
   });
 }
-function ls(k){try{return localStorage.getItem(k)==='1'}catch(e){return false}}
-function ss(k,v){try{localStorage.setItem(k,v?'1':'0')}catch(e){}}
+function ls(k){try{return sessionStore.getItem(k)==='1'}catch(e){return false}}
+function ss(k,v){try{sessionStore.setItem(k,v?'1':'0')}catch(e){}}
 
 /* ---------- diagrama de ligações ---------- */
 function wiring(cfg){
@@ -1081,5 +1082,5 @@ document.addEventListener('click',function(e){
 });
 </script>
 
-</div><script src="motor.js"></script><script src="bancada.js"></script>
+</div><script src="motor.js"></script><script src="questoes.js"></script><script src="estudo.js"></script><script src="circuito.js"></script><script src="laboratorio.js"></script><script src="kit.js"></script><script src="bancada.js"></script><script src="aula.js"></script>
 </body></html>

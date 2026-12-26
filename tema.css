@@ -67,3 +67,61 @@ body[data-view=lesson] .split>div:first-child .feedback{background:#fff;color:va
 body[data-view=lesson] #lab .split>div:first-child small{color:#fff!important}
 #book button[data-act^=open]{background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;font-weight:900}
 #book section[data-p] .ph img{width:min(50%,200px)}
+#menu{display:none}
+#bar{flex-wrap:wrap;overflow:visible}
+.guide{display:flex;flex-wrap:wrap;gap:8px 16px}
+.guide a{color:var(--green);padding:10px 0;font-weight:600;text-underline-offset:4px}
+.checkpoint{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.checkpoint progress{max-width:45%;margin:0}
+@media(max-width:850px){
+ #menu{display:block;font:700 16px Archivo,sans-serif;padding:12px;background:var(--carbon);color:white;border:0;margin:8px 0}
+ #bar:not(.open)>:nth-child(n+4){display:none}
+ #bar.open{display:grid;grid-template-columns:1fr 1fr}
+ #bar.open>*{text-align:center;white-space:normal}
+ .guide{display:grid;grid-template-columns:1fr 1fr;gap:0;font-size:.91rem}
+}
+#problem,#stats{max-width:52rem;margin:24px auto;padding:clamp(14px,4vw,40px);background:var(--surface);border-left:5px solid var(--sea)}
+#problem label,#stats label{display:block;padding:12px 0}
+#problem :is(input:not([type=radio]),textarea),#stats input{padding:12px;width:100%;max-width:100%;font:inherit}
+#problem pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#stats ol{max-height:20rem;overflow:auto}
+#lab button[aria-pressed=true]{background:var(--signal);color:var(--carbon)}
+@media print{#menu,#bar,button,#stats label,.guide,.studyNav{display:none!important}#stats ol{max-height:none}}
+#prefs,#teacher{max-width:1320px;margin:0 auto 18px}
+#prefs summary,.notes summary{cursor:pointer;padding-block:10px;font-weight:600}
+#prefs label,#teacher label{display:inline-block;padding:10px}
+#teacher :is(button,input,select),#prefs select{font:inherit;padding:8px;max-width:100%}
+#minutes{width:5rem}
+#teacher svg{display:block;width:min(420px,75vw);height:auto}
+#teacher dialog{overflow-wrap:anywhere}
+.notes textarea{display:block;margin:12px 0;width:100%;min-height:8rem;font:inherit}
+.notes label{display:block;padding:6px}
+body.dark #book{--surface:#172c2f;--bg:#10191b;--ink:#f0f5ef;--muted:#c3d6d5;--green:#7af7dc;--inline-bg:#30464a;--tip-bg:#473f23;--green-bg:#13473d;--warn-bg:#51281f;--warn:#ffcdbd;color:var(--ink);background:var(--bg);padding:12px}
+.large #book :is(p,li){font-size:1.25rem}
+.space #book :is(p,li){line-height:2;letter-spacing:.025em}
+.still *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.present .notes,.present #stats{display:none}
+@media print{#prefs,.notes,#teacher{display:none}}
+#experiment label,#reading{display:block;padding:10px 0}
+#bars label{display:inline-block;padding:10px}
+#arm{transform-origin:150px 80px;transition:transform .3s ease-out}
+@media(prefers-reduced-motion:reduce){#arm{transition:none}}
+body[data-view=lesson] .split>div:first-child{container-type:inline-size}
+body[data-view=lesson] #lab .split h1{font-size:clamp(1.6rem,15cqw,5rem);overflow-wrap:anywhere}
+body[data-view=lesson] #lab .split h2{font-size:clamp(1.25rem,9cqw,2.5rem);overflow-wrap:anywhere}
+body[data-view=lesson] .scene pre{overflow-wrap:anywhere}
+#patch svg{display:block;width:100%}
+body[data-view=lab] #lab label{display:block;margin-bottom:12px}
+body[data-view=lab] #lab input[type=number]{font:inherit;max-width:100%;padding:8px}
+@media(max-width:850px){
+ #bar:not(.open)>:nth-child(n+2){display:none}
+ #bar:not(.open){margin:0;padding:8px 0}
+ #menu{float:right;border-radius:6px;padding:10px;font-size:14px}
+ #bar.open{clear:both}
+ #bar button:first-child{font-size:clamp(16px,4.3vw,21px)}
+ #prefs{clear:both;margin-bottom:8px}
+ .guide{display:flex;gap:3px 12px}
+ .guide a{padding:7px 0;font-size:14px}
+ #teacher :is(button,select,input){font-size:16px}
+}
+#serialOut{max-height:10rem;overflow:auto;text-align:left}
