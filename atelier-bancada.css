@@ -1,0 +1,66 @@
+@font-face{font-family:Space;src:url(fonts/SpaceGrotesk_400Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Space;src:url(fonts/SpaceGrotesk_700Bold.ttf) format('truetype');font-weight:700 900;font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/IBMPlexSans_400Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/IBMPlexSans_700Bold.ttf) format('truetype');font-weight:700 900;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/DMMono_400Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+:root:root,:root:root[data-theme]{--bg:#f0f3ed;--surface:#fff;--ink:#132327;--muted:#526468;--line:#c3d0cb;--accent:#a9efc0;--accent-ink:#10362c;--green:#076856;--green-bg:#ddf4e5;--warn:#a43d29;--warn-bg:#fce7e2;--tip-bg:#e5f1d7;--inline-bg:#e0e9e1;--code-bg:#11191c;--code-ink:#e8f2ed;--f-display:Space,system-ui,sans-serif;--f-body:Plex,system-ui,sans-serif;--f-mono:Mono,ui-monospace,monospace;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.58 var(--f-body);background-image:none}
+#bar{border-bottom:1px solid #c0cdca;min-height:60px;margin:0 auto 24px;padding:10px 8px;gap:8px}
+#bar button:first-child{font:700 18px/1.1 var(--f-display);letter-spacing:-.055em;text-transform:none}
+#bar button,#bar a,#lab button,#book button,.studyNav a,.nav a{font:700 14px/1.2 var(--f-body);border-radius:3px;padding:11px 13px;box-shadow:none}
+#bar [aria-current]{background:#19282c;color:white;border-color:#19282c}
+#lab h1,#lab h2,#book h1,#book h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.06em;text-transform:none;line-height:1.03;overflow-wrap:break-word}
+#lab h1{font-size:clamp(45px,6vw,80px)}#lab h2{font-size:clamp(25px,3.1vw,42px)}
+#book h2{font-size:clamp(32px,4.8vw,64px)}
+.band,.band[data-n]{background:#142226;color:#eef5ee;border-radius:4px;padding:clamp(26px,4vw,52px);border:1px solid #35484c}
+.band p{color:#c6d4d2;font-size:17px}
+#lab .primary,#book .primary,#book .btn,#lab button[aria-pressed=true],#book button[data-act^=open]{color:#10362c!important;background:#a9efc0!important;border-color:#86c99f!important;border-radius:3px}
+#lab .pcard{background:#fff;color:#18292b;border:1px solid #bacbc7;border-radius:4px;padding:16px;transition:background .18s,border-color .18s;min-height:220px}
+#lab .pcard:hover{background:#e3f1e9;box-shadow:0 0 0 1px #307f6b;border-color:#307f6b}#lab .pcard small{color:#326d5f!important;font:400 12px/1.4 var(--f-mono)!important}
+#lab .pcard b{font:700 clamp(1.3rem,2.7vw,1.9rem)/1.06 var(--f-display);letter-spacing:-.04em;text-transform:none;overflow-wrap:anywhere}
+#lab .pcard img{width:65%;max-height:130px;object-fit:contain}.pcard span{color:#516765;font-size:13px}
+#lab .tool{background:#fff;border:1px solid #bacbc7;border-radius:4px}
+.explorer{background:#172529;border-radius:4px}.explorer summary{font-weight:700}
+#pcb{background:radial-gradient(ellipse,#283d40,transparent 68%),#10191c}
+body[data-view=lesson] #lab .split>div:first-child{background:#fff;border-radius:4px;color:#132327;border:1px solid #bfd1cb;padding:clamp(20px,3vw,36px)}
+body[data-view=lesson] #lab .split>div:first-child :is(small,h1,h2,p){color:#132327!important}
+body[data-view=lesson] #lab .split>div:first-child small{color:#075d4d!important}
+body[data-view=lesson] #lab .split>div:first-child .feedback{background:#e8f4e9}
+.scene,.pcb,.instrument{background:#142226;color:#edf4ef;border:1px solid #405458;border-radius:4px;box-shadow:none}
+.scene .line,.read{background:#223438}.scene .on{background:#a9efc0;color:#142226}
+#lab input[type=range]{accent-color:#7ed4a3}
+#lab .pcb button{background:#203235}.pcb .target b{background:#a9efc0;color:#142226}
+#book section[data-p] .ph{background:#18272b;color:#eef5ee;border-radius:4px;border:1px solid #3e5355;padding:clamp(24px,3.8vw,44px)}
+#book section[data-p] .ph :is(h2,h3,.eyebrow){color:#eef5ee}
+#book .card,#book .kit li,#book .passos label,#book .trad,#book details,.fig{background:#fff;border:1px solid #c3d0cb;border-radius:4px}
+#book .note,#book .desafio{border-radius:4px}
+#book .hero{background:#152327;color:#eaf1eb;border-radius:4px;padding:clamp(22px,4vw,50px)}
+#book .hero :is(h1,p,.eyebrow){color:#eef5ee}
+#book .hero .idx a{color:#a9efc0}
+#lab button:hover,#bar button:hover{box-shadow:0 0 0 1px #307f6b}
+#lab .scene button:not(.primary){background:#e4eee8;color:#132327;border-color:#a8c2b9}
+#lab .instrument select,#lab .instrument button{color:#132327}
+#lab .sourceEdit{font-family:var(--f-mono)}
+body.power{background:#11191c;--surface:#19272b;--ink:#edf4ef;--line:#35474b;--green:#a9efc0}
+.power #lab h1{font-family:var(--f-display);letter-spacing:-.07em}
+:focus-visible{outline:3px solid #147d69!important;outline-offset:3px}
+.power :focus-visible,.scene :focus-visible,.instrument :focus-visible{outline-color:#a9efc0!important}
+@media(max-width:640px){#bar button:first-child{font-size:16px}#bar button,#bar a,#lab button{font-size:13px;padding:10px 11px}#lab h1{font-size:clamp(40px,11vw,62px)}#lab .pcard{padding:12px;min-height:190px}#lab .pcard b{font-size:clamp(20px,5.5vw,26px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* The laboratory uses the same graphite header and accessible, generous working surface. */
+#bar{max-width:none;background:#142226;color:#eaf1ee;border-bottom:1px solid #35484b;margin:0 0 28px;padding:12px clamp(16px,4vw,56px);min-height:70px;position:relative}
+#bar button,#bar a{color:#eaf1ee;border:1px solid #4f6467;background:transparent}
+#bar button:first-child{color:#d4eadc;border:0;background:transparent;white-space:nowrap;margin-right:auto;width:auto}
+#bar [aria-current]{background:#a9efc0;color:#10362c;border-color:#a9efc0}
+#bar button:hover,#bar a:hover{border-color:#a9efc0;color:#a9efc0}
+#bar button[aria-current]:hover{color:#10362c}
+#lab,.wrap{width:min(calc(100% - 48px),1240px);margin-inline:auto}
+#lab h1:focus{outline:none!important}
+body[data-view=lesson] #lab .split{gap:clamp(18px,3vw,42px);align-items:start}
+body[data-view=lesson] #lab .split>div:first-child{padding:clamp(22px,3vw,40px)}
+#lab .scene{padding:clamp(17px,2.5vw,36px)}
+#lab .scene svg{max-height:330px}
+#lab .scene .line{padding:10px 9px;font-weight:400}
+#lab .scene .line.on{border-left:3px solid #a9efc0}
+#lab .scene .read{margin-top:9px}
+@media(max-width:640px){#bar{padding:10px 12px;min-height:58px;margin-bottom:18px}#lab,.wrap{width:calc(100% - 28px);margin-inline:auto}body[data-view=lesson] #lab .split>div:first-child{padding:18px}#lab .scene{padding:15px}#lab h1{font-size:clamp(36px,11vw,62px)}#lab .scene svg{max-height:270px}}

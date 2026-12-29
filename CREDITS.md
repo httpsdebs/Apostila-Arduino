@@ -14,3 +14,9 @@
 A [MIT](LICENSE) aplica-se ao código original da aplicação, incluindo HTML estrutural, CSS, JavaScript e testes. Textos das aulas, ilustrações, renderizações, capturas, GIFs, marcas e materiais externos ficam excluídos, inclusive quando incorporados ao HTML. A procedência de cada trecho didático e exemplo de terceiros ainda não foi verificada individualmente.
 
 **English** — The MIT license covers original application code and tests only. Lesson text, visual assets, screenshots, animations, trademarks and third-party materials are excluded, even when embedded in source files. Individual third-party examples have not been fully audited.
+
+## Atualização — laboratório de bancada
+- Modelo conceitual e 25 quadros de desmontagem: geometria original renderizada em Blender, com apoio de IA. A projeção dos marcadores deriva da câmera e da geometria da sequência. Não é uma representação CAD ou pinagem de fabricação.
+- Foto conceitual do kit: imagem sintética produzida especificamente para esta página com ferramenta de geração de imagens, não fotografia de um kit comercial.
+- Tipografia local: Space Grotesk, IBM Plex Sans e DM Mono; arquivos de licença SIL Open Font License em `fonts/`.
+- As sete demonstrações adicionais e os marcadores são desenhos e código originais para ensino. As notas/bipes são tons sintetizados no navegador, sem gravações ou músicas de terceiros.

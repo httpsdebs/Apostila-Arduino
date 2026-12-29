@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),e=require('../experiments.js');
+assert.equal(e.ids.length,8);
+for(const [x,pwm] of [[0,0],[512,127],[1023,255]])assert.equal(e.get('dimmer',{x}).pwm,pwm);
+for(const [i,hz] of [[-1,0],[0,262],[1,294],[2,330],[3,349]])assert.equal(e.get('piano',{note:i}).hz,hz);
+assert.deepEqual(e.get('pixel',{color:4,x:1023}).rgb,[0,255,255]);assert.deepEqual(e.get('pixel',{color:0,x:512}).rgb,[127,0,0]);
+assert.equal(e.get('missao',{x:499}).alarm,true);assert.equal(e.get('missao',{x:500}).alarm,false);
+for(let n=0;n<=6;n++)assert.equal(parseInt(e.get('dado',{n}).bits,2),n);
+for(const [x,z] of [[0,2],[20,2],[21,1],[50,1],[51,0],[400,0]])assert.equal(e.get('re',{x}).zone,z);
+assert.equal(e.get('garra',{x:1023,grip:false}).angle,140);assert.equal(e.get('garra',{x:512,grip:false}).angle,90);assert.equal(e.get('garra',{x:1023,grip:true}).angle,40);
+console.log('7 novas experiências: estados e limites verificados.');

@@ -743,6 +743,12 @@ function wiringExercise(k){
 }
 
 function route(){
+ const requested=location.search&&typeof URLSearchParams!=='undefined'?new URLSearchParams(location.search).get('estacao'):null
+ const station=P.findIndex(p=>p.id===requested)
+ if(station>=0){
+  history.replaceState(null,'',location.pathname+location.hash)
+  data.active=true;data.current=station;render('lesson');return
+ }
  const target=$(location.hash.slice(1))
  if(target&&book.contains(target)){
  render('book')

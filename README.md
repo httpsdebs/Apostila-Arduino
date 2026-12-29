@@ -1,10 +1,13 @@
 # Arduino do Zero
 
-[**Abrir a bancada**](https://httpsdebs.github.io/Apostila-Arduino/Arduino%20do%20Zero.html) · [Conhecer o kit](https://httpsdebs.github.io/Apostila-Arduino/) · [English](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Plano de seis meses](ROADMAP.md)
+[**Abrir a bancada**](https://httpsdebs.github.io/Apostila-Arduino/Arduino%20do%20Zero.html) · [Laboratório interativo](https://httpsdebs.github.io/Apostila-Arduino/) · [English](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Plano de seis meses](ROADMAP.md)
 
 **O que acontece com o semáforo se o amarelo durar meio segundo a mais?** Na bancada, você pode prever o resultado, avançar uma instrução por vez e observar qual LED acende. Para experimentar, basta um navegador.
 
 ![Tela de escolha de projetos com o botão Começar pelo Semáforo e os cartões das oito atividades](docs/guia.jpg)
+
+## Laboratório de bancada
+Na [página de entrada](https://httpsdebs.github.io/Apostila-Arduino/), explore a desmontagem de um modelo ilustrativo da placa e selecione 12 componentes pelos pontos interativos. A seção [bancada interativa](https://httpsdebs.github.io/Apostila-Arduino/#sinal) reúne as oito demonstrações com os mesmos valores do motor didático, ações, trechos de código e acesso às aulas completas. O piano e os alertas têm controle de som. A placa não substitui os diagramas elétricos da apostila.
 
 ## Uma aula de 20 minutos
 
@@ -41,7 +44,7 @@ A bancada oferece modelos didáticos, um catálogo de 14 peças e exercícios gu
 
 ## Como usar localmente
 
-Baixe o ZIP do repositório, extraia a pasta inteira e abra `Arduino do Zero.html`. Mantenha os arquivos CSS, JavaScript e a pasta `img/` juntos. Não há etapa de compilação. A fonte externa é opcional. O navegador guarda o progresso localmente, que pode variar conforme o endereço ou perfil usado.
+Baixe o ZIP do repositório, extraia a pasta inteira e abra `Arduino do Zero.html`. Mantenha os arquivos CSS, JavaScript e a pasta `img/` juntos. Não há etapa de compilação. As fontes da nova interface são locais. O navegador guarda o progresso localmente, que pode variar conforme o endereço ou perfil usado.
 
 [Como testar e contribuir](CONTRIBUTING.md) · [Notas técnicas](INSIDE.md) · [Fontes e créditos](CREDITS.md)
 
